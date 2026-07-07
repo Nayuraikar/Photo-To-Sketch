@@ -1,0 +1,19 @@
+# Virtual environments
+venv/
+env/
+.env
+
+# Cache
+__pycache__/
+*.pyc
+
+# OS generated files
+.DS_Store
+
+# User requested ignore
+samples/*
+!samples/testA/
+!samples/testB/
+
+# Large files and models
+*.zip
