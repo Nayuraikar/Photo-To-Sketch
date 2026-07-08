@@ -1,24 +1,57 @@
 # Photo-To-Sketch
 
-A locally run pipeline for converting photos to sketches and vice versa using a trained GAN with Post-Enhancement Processing (PEP). This project supports static images, live capture, and video processing on a CPU.
+A locally-run, GAN-powered pipeline that converts photos into pencil sketches (and back). Supports static images, video, and live webcam — all with a built-in Flask web app.
 
-## Features
+---
 
-- **Photo → Sketch (Forward):** Turn real-world photos into clean, detailed sketches.
-- **Sketch → Photo (Reverse):** Attempt to reconstruct a photo from a sketch.
-- **Post-Enhancement Processing (PEP):** Refines raw GAN output for cleaner tones, reduced noise, and crisper edges.
-- **Multiple Modes:** Supports `static` (images), `live` (webcam), and `video` modes.
+## How It Works
+
+The pipeline has two models, each stored as a separate checkpoint:
+
+| Model | File | Role |
+|---|---|---|
+| **G_A** (Photo → Sketch) | `checkpoints/best_modelA.pt` | CycleGAN generator that converts a photo into a raw sketch |
+| **G_B** (Sketch → Photo) | `checkpoints/best_modelB.pt` | CycleGAN generator that reconstructs a photo from a sketch |
+
+Both generators use the **EPI-ResNet** architecture, which accepts edge-prior maps (Sobel, Laplacian, Canny) alongside the image as an additional 3-channel input.
+
+After `G_A` runs, the raw sketch goes through the **7-stage PEP pipeline** (`src/pep_pipeline.py`) that refines tone, sharpness, and noise.
+
+The **regeneration** output is produced by passing the raw G_A sketch (pre-PEP) directly through `G_B` — matching the same forward pass used in evaluation scripts.
+
+---
+
+## Project Structure
+
+```
+photo-to-sketch/
+├── checkpoints/
+│   ├── best_modelA.pt        ← G_A: photo → sketch
+│   └── best_modelB.pt        ← G_B: sketch → photo
+├── src/
+│   ├── inference.py          ← CLI entry point (photo_to_sketch, sketch_to_photo)
+│   ├── models.py             ← EPIResnetGenerator architecture + load_generators()
+│   ├── pep_pipeline.py       ← 7-stage post-enhancement pipeline
+│   ├── edge_priors.py        ← Sobel / Laplacian / Canny edge extraction
+│   ├── evaluation.py         ← Quantitative evaluation (SSIM, PSNR, MAE, identity)
+│   ├── visual_identity_check.py  ← Visual grid: worst-identity-score rows
+│   └── ablate_structural.py  ← PEP stage ablation + structural metric analysis
+├── webapp/                   ← Flask web application (see webapp/README_WEBAPP.md)
+├── diagnostics/              ← Diagnostic scripts for PEP tuning
+├── eval_data/                ← Evaluation image sets
+├── results/                  ← Evaluation outputs
+├── samples/
+│   ├── testA/                ← Sample photos
+│   └── testB/                ← Sample sketches
+├── requirements.txt
+└── README.md
+```
+
+---
 
 ## Setup & Installation
 
-### 1. Requirements
-
-- Python 3.8+
-- VSCode (recommended)
-
-### 2. Set up the local environment
-
-Clone the repository and set up a Python virtual environment:
+### 1. Clone and create virtual environment
 
 ```bash
 git clone https://github.com/Nayuraikar/Photo-To-Sketch.git
@@ -29,58 +62,97 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-> **Note:** If you experience an `opencv-python` vs `opencv-contrib-python` conflict, run:
+> **OpenCV conflict?** If you hit an `opencv` import error, run:
 > ```bash
 > pip uninstall opencv-python opencv-python-headless -y
 > pip install opencv-contrib-python
 > ```
 
-### 3. Add Model Checkpoints
+### 2. Add model checkpoints
 
-Ensure you have your trained checkpoint (`best_model.pt`) placed in the `checkpoints/` directory:
+Place both checkpoint files in the `checkpoints/` directory:
 
-```text
-Photo-To-Sketch/
-  checkpoints/
-    best_model.pt
+```
+checkpoints/
+  best_modelA.pt    ← G_A checkpoint
+  best_modelB.pt    ← G_B checkpoint
 ```
 
-## How to Run
+---
 
-### Test the Forward Pipeline (Photo → Sketch)
+## CLI Usage
 
-**Static Image:**
-```bash
-cd src
-python inference.py --input /path/to/some_photo.jpg --output ../samples/output_sketch.png --mode static --save-raw ../samples/output_raw.png
-```
-
-**Live Webcam:**
-```bash
-cd src
-python inference.py --input 0 --output ../samples/output_live.png --mode live
-```
-
-**Video:**
-```bash
-cd src
-python inference.py --input /path/to/video.mp4 --output ../samples/output_video.mp4 --mode video
-```
-
-### Test the Reverse Pipeline (Sketch → Photo)
+### Photo → Sketch
 
 ```bash
 cd src
-python inference.py --input ../samples/output_sketch.png --output ../samples/reconstructed_photo.png --mode static --reverse
+python inference.py --input /path/to/photo.jpg --output ../samples/sketch.png --mode static
 ```
 
-## Evaluation & Tuning
+Save the raw pre-PEP sketch alongside the final output:
 
-To run quantitative evaluation (SSIM/PSNR/MAE) against ground truth images (assuming you have `testA` and `testB` pairs in `samples/`):
+```bash
+python inference.py --input /path/to/photo.jpg \
+  --output ../samples/sketch_pep.png \
+  --save-raw ../samples/sketch_raw.png \
+  --mode static
+```
+
+### Sketch → Photo (Reconstruction)
 
 ```bash
 cd src
-python evaluate.py --test-photos ../samples/testA --test-sketches ../samples/testB --checkpoint ../checkpoints/best_model.pt --mode static
+python inference.py --input ../samples/sketch_raw.png \
+  --output ../samples/reconstructed.png \
+  --mode static --reverse
 ```
 
-Check the `diagnostics/` folder for a variety of scripts to diagnose, tune, and visualize different stages of the Post-Enhancement Processing (PEP) pipeline.
+### Video
+
+```bash
+cd src
+python inference.py --input /path/to/video.mp4 --output ../samples/sketch_video.mp4 --mode video
+```
+
+---
+
+## Evaluation
+
+Run quantitative evaluation against ground truth pairs:
+
+```bash
+cd src
+python evaluation.py
+```
+
+Visualise the worst-scoring identity cases:
+
+```bash
+cd src
+python visual_identity_check.py
+```
+
+Results and grid images are saved to `results/visual_identity_check/`.
+
+---
+
+## Web App
+
+A full Flask web interface with Photo, Video, and Live (webcam) modes.
+
+```bash
+source venv/bin/activate
+python webapp/app.py
+```
+
+Open `http://localhost:5000`, sign up, and log in.
+
+See [`webapp/README_WEBAPP.md`](webapp/README_WEBAPP.md) for full details.
+
+---
+
+## Notes
+
+- All processing runs on **CPU** — no GPU required.
+- The `diagnostics/` folder contains standalone scripts for tuning individual PEP stages.
+- `samples/testA` (photos) and `samples/testB` (sketches) are tracked; all other `samples/` content is gitignored.

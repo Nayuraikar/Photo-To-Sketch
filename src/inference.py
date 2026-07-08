@@ -5,17 +5,18 @@ Full inference pipeline, CLI usage:
   python inference.py --input sketch.png --output photo.png --mode static --reverse
   python inference.py --input photo.jpg --output sketch.png --mode static --clahe-clip-limit 2.5
 
-Requires a checkpoint file (the one you downloaded from Kaggle) at
-../checkpoints/best_model.pt by default — override with --checkpoint.
+Requires checkpoint files (downloaded from Kaggle):
+  --checkpoint-a  -> photo-to-sketch generator (netG_A), default checkpoints/best_modelA.pt
+  --checkpoint-b  -> sketch-to-photo generator (netG_B), default checkpoints/best_modelB.pt
 
 NOTE: photo_to_sketch() still uses pep_pipeline.apply_pep() (the forward-tuned
-7-stage PEP). sketch_to_photo() now uses reconstruction_post.py's dedicated,
-independently-designed post-process instead — it no longer shares PEP's
-MODE_PRESETS. See reconstruction_post.py's module docstring for why: PEP's
-color-reference stages get the sketch itself as "reference," which carries
-almost no real color info, so they couldn't correct netG_B's color output
-regardless of tuning. Reconstruction now gets its own minimal, non-shared
-pipeline (mild denoise + self-referential block-wise color-blotch correction).
+7-stage PEP), unchanged.
+
+sketch_to_photo() NO LONGER uses reconstruction_post.py. That module has been
+removed. sketch_to_photo() now returns the raw netG_B output directly, with no
+post-processing applied — the pre-generator darken/denoise steps (per
+disclosure Module 4) are still applied, since those happen before the
+generator runs, not after.
 """
 import argparse
 import os
@@ -27,7 +28,6 @@ from torchvision import transforms
 from models import load_generators
 from edge_priors import compute_edge_priors
 from pep_pipeline import apply_pep
-from reconstruction_post import apply_reconstruction_post
 
 IMG_SIZE = 256
 NORMALIZE = transforms.Normalize([0.5] * 3, [0.5] * 3)
@@ -74,29 +74,24 @@ def photo_to_sketch(photo_rgb, netG_A, device, mode="static", skip_stages=None, 
 
 
 def sketch_to_photo(sketch_rgb, netG_B, device, mode="static", darken_factor=0.7,
-                     correct_blotches=True, denoise_h=10, denoise_hcolor=10, skip_denoise=False):
+                     denoise_h=10, denoise_hcolor=10, skip_denoise=False):
     """
-    Convert sketch to photo using CycleGAN + a dedicated reconstruction post-process
-    (reconstruction_post.py) — NOT the forward-direction PEP preset.
+    Convert sketch to photo using CycleGAN. No post-processing — returns the
+    raw netG_B output directly (reconstruction_post.py removed).
 
     Args:
         sketch_rgb: RGB sketch as numpy array (H, W, 3)
         netG_B: Generator network (sketch -> photo)
         device: torch device
-        mode: kept for API compatibility; reconstruction post-process is not mode-dependent
+        mode: kept for API compatibility; unused now that post-process is gone
         darken_factor: pre-processing darkening (default 0.7). DIAGNOSTIC: set to 1.0
-            to disable darkening entirely. If your sketch has a true-white paper
-            background, darkening turns it into a flat mid-gray the generator may
-            never have seen during training — a large out-of-distribution flat
-            region is a classic trigger for hallucinated color blobs in GANs.
-        correct_blotches: whether to run block-wise color-blotch correction. Default True.
+            to disable darkening entirely.
         denoise_h / denoise_hcolor: strength params for fastNlMeansDenoisingColored.
-            DIAGNOSTIC: lower these (e.g. 3, 3) or use skip_denoise=True to see if
-            heavy denoising is flattening structure the generator relies on.
         skip_denoise: if True, skip the NLM denoise step entirely (diagnostic).
 
     Returns:
-        (raw_photo_rgb, final_photo_rgb)
+        (raw_photo_rgb, raw_photo_rgb) — both identical now, kept as a tuple
+        for compatibility with callers expecting (raw, final).
     """
     # Pre-processing per disclosure Module 4: darken, then Non-Local Means denoise
     darkened = (sketch_rgb.astype(np.float32) * darken_factor).clip(0, 255).astype(np.uint8)
@@ -110,32 +105,29 @@ def sketch_to_photo(sketch_rgb, netG_B, device, mode="static", darken_factor=0.7
     with torch.no_grad():
         raw_fake = netG_B(sketch_t, edges)
     raw_photo_rgb = tensor_to_rgb(raw_fake)
-    final_photo = apply_reconstruction_post(raw_photo_rgb, correct_blotches=correct_blotches)
-    return raw_photo_rgb, final_photo
+    return raw_photo_rgb, raw_photo_rgb
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--checkpoint", default="../checkpoints/best_model.pt")
+    parser.add_argument("--checkpoint-a", default="../checkpoints/best_modelA.pt",
+                        help="Checkpoint for photo-to-sketch generator (netG_A).")
+    parser.add_argument("--checkpoint-b", default="../checkpoints/best_modelB.pt",
+                        help="Checkpoint for sketch-to-photo generator (netG_B).")
     parser.add_argument("--mode", default="static", choices=["static", "video", "live"])
     parser.add_argument("--reverse", action="store_true", help="Sketch -> Photo instead of Photo -> Sketch")
     parser.add_argument("--save-raw", default=None, help="Optional path to also save the pre-processing raw output")
     parser.add_argument("--clahe-clip-limit", type=float, default=None,
                         help="Optional override for CLAHE clip limit, forward direction only.")
-    parser.add_argument("--no-blotch-correct", action="store_true",
-                        help="Reverse direction only: disable block-wise color-blotch correction.")
     parser.add_argument("--darken-factor", type=float, default=0.7,
                         help="Reverse direction only, DIAGNOSTIC: pre-generator darkening "
-                             "multiplier. Try 1.0 to disable darkening and check if that "
-                             "removes the large color-wash/blue-cast artifact.")
+                             "multiplier. Try 1.0 to disable darkening.")
     parser.add_argument("--denoise-h", type=float, default=10,
-                        help="Reverse direction only, DIAGNOSTIC: luminance denoise strength "
-                             "(fastNlMeansDenoisingColored 'h' param). Try 3 for much weaker denoise.")
+                        help="Reverse direction only, DIAGNOSTIC: luminance denoise strength.")
     parser.add_argument("--denoise-hcolor", type=float, default=10,
-                        help="Reverse direction only, DIAGNOSTIC: color denoise strength "
-                             "(fastNlMeansDenoisingColored 'hColor' param). Try 3 for much weaker denoise.")
+                        help="Reverse direction only, DIAGNOSTIC: color denoise strength.")
     parser.add_argument("--skip-denoise", action="store_true",
                         help="Reverse direction only, DIAGNOSTIC: skip NLM denoise entirely.")
     args = parser.parse_args()
@@ -143,18 +135,19 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")
 
-    netG_A, netG_B = load_generators(args.checkpoint, device=device)
-
     input_rgb = load_rgb(args.input)
 
     if args.reverse:
+        # sketch -> photo: use the B checkpoint, take netG_B from it
+        _, netG_B = load_generators(args.checkpoint_b, device=device)
         raw, final = sketch_to_photo(input_rgb, netG_B, device, mode=args.mode,
-                                      correct_blotches=not args.no_blotch_correct,
                                       darken_factor=args.darken_factor,
                                       denoise_h=args.denoise_h,
                                       denoise_hcolor=args.denoise_hcolor,
                                       skip_denoise=args.skip_denoise)
     else:
+        # photo -> sketch: use the A checkpoint, take netG_A from it
+        netG_A, _ = load_generators(args.checkpoint_a, device=device)
         raw, final = photo_to_sketch(input_rgb, netG_A, device, mode=args.mode,
                                       clahe_clip_limit=args.clahe_clip_limit)
 

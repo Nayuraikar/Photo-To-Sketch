@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Live mode{% endblock %}
+{% block content %}
+<div class="glass-card controls-container">
+  <h1>Live Mode</h1>
+  <p class="hint">Use your webcam for real-time processing.</p>
+  
+  <div class="live-controls" style="margin-top: 1.5rem;">
+    <button id="start-btn" type="button" class="btn btn-primary" style="width: auto;">Start Camera</button>
+    <button id="stop-btn" type="button" class="btn btn-secondary" style="width: auto;">Stop</button>
+  </div>
+  <div style="margin-top: 1rem;"><span class="status" id="status-text">Stopped</span></div>
+
+  <video id="webcam-video" autoplay playsinline muted style="width: 100%; border-radius: 6px; background: #000; margin-top: 1.5rem; display:none;"></video>
+  <canvas id="capture-canvas" style="display:none;"></canvas>
+</div>
+
+<div class="results-container">
+  <div class="result-grid">
+    <div class="result-cell glass-card">
+      <img id="out-original" alt="Original" style="aspect-ratio: 1; object-fit: cover;">
+      <div class="label">Camera</div>
+    </div>
+    <div class="result-cell glass-card">
+      <img id="out-sketch" alt="Sketch" style="aspect-ratio: 1; object-fit: cover;">
+      <div class="label">Sketch</div>
+    </div>
+    <div class="result-cell glass-card">
+      <img id="out-regen" alt="Regen" style="aspect-ratio: 1; object-fit: cover;">
+      <div class="label">Regeneration</div>
+    </div>
+  </div>
+
+  <div class="metrics-ribbon">
+    <div class="metrics-group glass-card">
+      <div class="metrics-group-title">Sketch Metrics</div>
+      <div class="metric-items">
+        <div class="metric-item"><div class="metric-value" id="m-sketch-edgessim">-</div><div class="metric-label">EdgeSSIM</div></div>
+        <div class="metric-item"><div class="metric-value" id="m-sketch-psnr">-</div><div class="metric-label">PSNR</div></div>
+      </div>
+    </div>
+    <div class="metrics-group glass-card">
+      <div class="metrics-group-title">Regeneration Metrics</div>
+      <div class="metric-items">
+        <div class="metric-item"><div class="metric-value" id="m-regen-psnr">-</div><div class="metric-label">PSNR</div></div>
+        <div class="metric-item"><div class="metric-value" id="m-regen-ssim">-</div><div class="metric-label">SSIM</div></div>
+        <div class="metric-item"><div class="metric-value" id="m-regen-mae">-</div><div class="metric-label">MAE</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById('webcam-video');
+  const canvas = document.getElementById('capture-canvas');
+  const startBtn = document.getElementById('start-btn');
+  const stopBtn = document.getElementById('stop-btn');
+  const statusText = document.getElementById('status-text');
+
+  const outOriginal = document.getElementById('out-original');
+  const outSketch = document.getElementById('out-sketch');
+  const outRegen = document.getElementById('out-regen');
+
+  const mSketchEdge = document.getElementById('m-sketch-edgessim');
+  const mSketchPsnr = document.getElementById('m-sketch-psnr');
+  const mRegenPsnr = document.getElementById('m-regen-psnr');
+  const mRegenSsim = document.getElementById('m-regen-ssim');
+  const mRegenMae = document.getElementById('m-regen-mae');
+
+  let stream = null;
+  let loopTimer = null;
+  let inFlight = false;
+  const INTERVAL_MS = 500;
+
+  async function startCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+      video.style.display = 'block';
+      statusText.textContent = 'Running';
+      loopTimer = setInterval(captureAndSend, INTERVAL_MS);
+    } catch (err) { statusText.textContent = 'Camera err: ' + err.message; }
+  }
+
+  function stopCamera() {
+    if (loopTimer) clearInterval(loopTimer);
+    loopTimer = null;
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    video.style.display = 'none';
+    statusText.textContent = 'Stopped';
+  }
+
+  async function captureAndSend() {
+    if (inFlight || !video.videoWidth) return;
+    inFlight = true;
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    try {
+      const res = await fetch('{{ url_for("live_frame") }}', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.8) }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        outOriginal.src = data.original; outSketch.src = data.sketch; outRegen.src = data.regen;
+        if (data.metrics_sketch) { mSketchEdge.textContent = data.metrics_sketch.EdgeSSIM; mSketchPsnr.textContent = data.metrics_sketch.PSNR; }
+        if (data.metrics_regen) { mRegenPsnr.textContent = data.metrics_regen.PSNR; mRegenSsim.textContent = data.metrics_regen.SSIM; mRegenMae.textContent = data.metrics_regen.MAE; }
+      }
+    } catch (err) { } finally { inFlight = false; }
+  }
+
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', stopCamera);
+  window.addEventListener('beforeunload', stopCamera);
+</script>
+{% endblock %}

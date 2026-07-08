@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Photo mode{% endblock %}
+{% block content %}
+<div class="glass-card controls-container">
+  <h1>Photo Mode</h1>
+  <p class="hint">Process a single image through the pipeline.</p>
+  <form method="post" enctype="multipart/form-data" id="photo-form">
+    <label class="dropzone" id="photo-dropzone">
+      <span class="dropzone-title">Drop an image here</span>
+      <span class="dropzone-hint">or click to browse</span>
+      <span class="dropzone-filename" id="photo-filename"></span>
+      <input type="file" id="photo" name="photo" accept="image/*" required>
+    </label>
+    <button type="submit" class="btn btn-primary">Process Image</button>
+  </form>
+</div>
+
+<div class="results-container">
+  {% if result %}
+    <div class="result-grid">
+      <div class="result-cell glass-card">
+        <img src="{{ url_for('static', filename='outputs/' + result.original) }}" alt="Original">
+        <div class="label">Original</div>
+        <a class="download" href="{{ url_for('static', filename='outputs/' + result.original) }}" download>Download file</a>
+      </div>
+      <div class="result-cell glass-card">
+        <img src="{{ url_for('static', filename='outputs/' + result.sketch) }}" alt="Sketch">
+        <div class="label">Final Sketch (PEP)</div>
+        <a class="download" href="{{ url_for('static', filename='outputs/' + result.sketch) }}" download>Download file</a>
+      </div>
+      <div class="result-cell glass-card">
+        <img src="{{ url_for('static', filename='outputs/' + result.regen) }}" alt="Regen">
+        <div class="label">Regeneration</div>
+        <a class="download" href="{{ url_for('static', filename='outputs/' + result.regen) }}" download>Download file</a>
+      </div>
+    </div>
+
+    {% if metrics_sketch and metrics_regen %}
+    <div class="metrics-ribbon">
+      <div class="metrics-group glass-card">
+        <div class="metrics-group-title">Sketch Metrics <span style="font-size:0.75rem; font-weight:normal; color:#71717A; margin-left: 0.5rem;">vs Original</span></div>
+        <div class="metric-items">
+          <div class="metric-item"><div class="metric-value">{{ metrics_sketch.EdgeSSIM }}</div><div class="metric-label">EdgeSSIM</div></div>
+          <div class="metric-item"><div class="metric-value">{{ metrics_sketch.PSNR }}</div><div class="metric-label">PSNR</div></div>
+          <div class="metric-item"><div class="metric-value">{{ metrics_sketch.MAE }}</div><div class="metric-label">MAE</div></div>
+        </div>
+      </div>
+      <div class="metrics-group glass-card">
+        <div class="metrics-group-title">Regeneration Metrics <span style="font-size:0.75rem; font-weight:normal; color:#71717A; margin-left: 0.5rem;">Round-trip quality</span></div>
+        <div class="metric-items">
+          <div class="metric-item"><div class="metric-value">{{ metrics_regen.PSNR }}</div><div class="metric-label">PSNR</div></div>
+          <div class="metric-item"><div class="metric-value">{{ metrics_regen.SSIM }}</div><div class="metric-label">SSIM</div></div>
+          <div class="metric-item"><div class="metric-value">{{ metrics_regen.MAE }}</div><div class="metric-label">MAE</div></div>
+          <div class="metric-item"><div class="metric-value">{{ metrics_regen.MSE }}</div><div class="metric-label">MSE</div></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    const dropzone = document.getElementById('photo-dropzone');
+    const input = document.getElementById('photo');
+    const filenameEl = document.getElementById('photo-filename');
+    function showFilename() { filenameEl.textContent = input.files.length ? input.files[0].name : ''; }
+    input.addEventListener('change', showFilename);
+    ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.style.borderColor = '#2563EB'; dropzone.style.background = '#EFF6FF'; }));
+    ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.style.borderColor = ''; dropzone.style.background = ''; }));
+    dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; showFilename(); } });
+  })();
+</script>
+{% endblock %}

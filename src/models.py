@@ -66,12 +66,22 @@ class PatchDiscriminator(nn.Module):
 
 
 def load_generators(checkpoint_path, device="cpu"):
-    """Loads netG_A (Photo->Sketch) and netG_B (Sketch->Photo) from a saved checkpoint dict."""
-    netG_A = EPIResnetGenerator().to(device)
-    netG_B = EPIResnetGenerator().to(device)
+    """Loads whichever of G_A / G_B are present in this checkpoint.
+    Returns (netG_A_or_None, netG_B_or_None) — callers unpack the one they need."""
     ck = torch.load(checkpoint_path, map_location=device)
-    netG_A.load_state_dict(ck["G_A"])
-    netG_B.load_state_dict(ck["G_B"])
-    netG_A.eval()
-    netG_B.eval()
+    if not isinstance(ck, dict):
+        raise TypeError(f"Expected a dict checkpoint at {checkpoint_path}, got {type(ck)}")
+
+    netG_A = netG_B = None
+    if "G_A" in ck:
+        netG_A = EPIResnetGenerator().to(device)
+        netG_A.load_state_dict(ck["G_A"])
+        netG_A.eval()
+    if "G_B" in ck:
+        netG_B = EPIResnetGenerator().to(device)
+        netG_B.load_state_dict(ck["G_B"])
+        netG_B.eval()
+
+    if netG_A is None and netG_B is None:
+        raise KeyError(f"Checkpoint at {checkpoint_path} has neither 'G_A' nor 'G_B'. Found: {list(ck.keys())}")
     return netG_A, netG_B

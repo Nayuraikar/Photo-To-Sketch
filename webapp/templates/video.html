@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Video mode{% endblock %}
+{% block content %}
+<div class="glass-card controls-container">
+  <h1>Video Mode</h1>
+  <p class="hint">Process frames sequentially.</p>
+  <form id="video-form">
+    <label class="dropzone" id="video-dropzone">
+      <span class="dropzone-title">Drop a video here</span>
+      <span class="dropzone-hint">MP4, MOV, AVI</span>
+      <span class="dropzone-filename" id="video-filename"></span>
+      <input type="file" id="video" name="video" accept="video/*" required>
+    </label>
+    <button type="submit" class="btn btn-primary" id="video-submit">Process Video</button>
+  </form>
+
+  <div id="progress-card" style="display:none; margin-top: 2rem;">
+    <div class="progress-status" id="progress-status">Processing...</div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-percent" id="progress-percent">0%</div>
+  </div>
+</div>
+
+<div class="results-container" id="result-area">
+</div>
+
+<script>
+  (function () {
+    const dropzone = document.getElementById('video-dropzone');
+    const input = document.getElementById('video');
+    const filenameEl = document.getElementById('video-filename');
+    const form = document.getElementById('video-form');
+    const submitBtn = document.getElementById('video-submit');
+    const progressCard = document.getElementById('progress-card');
+    const progressStatus = document.getElementById('progress-status');
+    const progressFill = document.getElementById('progress-fill');
+    const progressPercent = document.getElementById('progress-percent');
+    const resultArea = document.getElementById('result-area');
+
+    function showFilename() { filenameEl.textContent = input.files.length ? input.files[0].name : ''; }
+    input.addEventListener('change', showFilename);
+    ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.style.borderColor = '#2563EB'; dropzone.style.background = '#EFF6FF'; }));
+    ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.style.borderColor = ''; dropzone.style.background = ''; }));
+    dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; showFilename(); } });
+
+    function renderResult(data) {
+      const names = data.names;
+      const ms = data.metrics_sketch;
+      const mr = data.metrics_regen;
+      
+      let html = `
+        <div class="result-grid">
+          <div class="result-cell glass-card">
+            <video controls><source src="/static/outputs/${names.original}" type="video/mp4"></video>
+            <div class="label">Original</div>
+          </div>
+          <div class="result-cell glass-card">
+            <video controls><source src="/static/outputs/${names.sketch}" type="video/mp4"></video>
+            <div class="label">Final Sketch (PEP)</div>
+          </div>
+          <div class="result-cell glass-card">
+            <video controls><source src="/static/outputs/${names.regen}" type="video/mp4"></video>
+            <div class="label">Regeneration</div>
+          </div>
+        </div>
+        <div class="metrics-ribbon">
+          <div class="metrics-group glass-card">
+            <div class="metrics-group-title">Sketch Metrics <span style="font-size:0.75rem; font-weight:normal; color:#71717A; margin-left: 0.5rem;">Avg per frame</span></div>
+            <div class="metric-items">
+              <div class="metric-item"><div class="metric-value">${ms.EdgeSSIM}</div><div class="metric-label">EdgeSSIM</div></div>
+              <div class="metric-item"><div class="metric-value">${ms.PSNR}</div><div class="metric-label">PSNR</div></div>
+              <div class="metric-item"><div class="metric-value">${ms.MAE}</div><div class="metric-label">MAE</div></div>
+            </div>
+          </div>
+          <div class="metrics-group glass-card">
+            <div class="metrics-group-title">Regeneration Metrics <span style="font-size:0.75rem; font-weight:normal; color:#71717A; margin-left: 0.5rem;">Round-trip quality</span></div>
+            <div class="metric-items">
+              <div class="metric-item"><div class="metric-value">${mr.PSNR}</div><div class="metric-label">PSNR</div></div>
+              <div class="metric-item"><div class="metric-value">${mr.SSIM}</div><div class="metric-label">SSIM</div></div>
+              <div class="metric-item"><div class="metric-value">${mr.MAE}</div><div class="metric-label">MAE</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+      if (data.capped) html = `<div class="flash flash-info card" style="margin-bottom:1.5rem;">Video was long - only first frames processed.</div>` + html;
+      resultArea.innerHTML = html;
+    }
+
+    async function pollProgress(jobId) {
+      try {
+        const res = await fetch(`/video/progress/${jobId}`);
+        const data = await res.json();
+        if (data.error) { progressStatus.textContent = 'Error: ' + data.error; submitBtn.disabled = false; return; }
+        const pct = data.percent || 0;
+        progressFill.style.width = pct + '%';
+        progressPercent.textContent = pct + '%';
+        if (data.done) {
+          progressStatus.textContent = 'Done';
+          renderResult(data.result);
+          submitBtn.disabled = false;
+          return;
+        }
+        setTimeout(() => pollProgress(jobId), 700);
+      } catch (err) { progressStatus.textContent = 'Error: ' + err.message; submitBtn.disabled = false; }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input.files.length) return;
+      submitBtn.disabled = true;
+      resultArea.innerHTML = '';
+      progressCard.style.display = 'block';
+      progressStatus.textContent = 'Uploading...';
+      progressFill.style.width = '0%';
+      progressPercent.textContent = '0%';
+      const formData = new FormData();
+      formData.append('video', input.files[0]);
+      try {
+        const res = await fetch('{{ url_for("video_start") }}', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) { progressStatus.textContent = 'Error: ' + (data.error || res.status); submitBtn.disabled = false; return; }
+        progressStatus.textContent = 'Processing frame by frame...';
+        pollProgress(data.job_id);
+      } catch (err) { progressStatus.textContent = 'Error: ' + err.message; submitBtn.disabled = false; }
+    });
+  })();
+</script>
+{% endblock %}

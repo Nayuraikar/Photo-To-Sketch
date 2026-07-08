@@ -15,5 +15,9 @@ samples/*
 !samples/testA/
 !samples/testB/
 
+# Excluded directories
+kaggle input/
+Resources/
+
 # Large files and models
 *.zip

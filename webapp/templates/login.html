@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Log in — Photo to Sketch{% endblock %}
+{% block content %}
+<div style="width: 100%; min-height: 75vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0;">
+  <div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <!-- Header -->
+    <div style="text-align: center;">
+      <div style="
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 48px; height: 48px; background: #EFF6FF; border: 1px solid #BFDBFE;
+        border-radius: 12px; margin-bottom: 1.25rem;
+      ">
+        <svg width="22" height="22" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
+      </div>
+      <h1 style="font-size: 1.6rem; margin-bottom: 0.4rem;">Welcome back</h1>
+      <p style="color: #64748B; font-size: 0.9rem; margin: 0;">Sign in to your Photo to Sketch account</p>
+    </div>
+
+    <!-- Card -->
+    <div style="
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px;
+      padding: 2rem 2rem 1.75rem;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.06), 0 8px 24px rgba(15,23,42,0.09);
+    ">
+      <form method="post" style="gap: 1.1rem;">
+        <div>
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Your username" required autofocus>
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Sign in</button>
+      </form>
+    </div>
+
+    <p style="text-align: center; color: #94A3B8; font-size: 0.85rem; margin: 0;">
+      Don't have an account? <a href="{{ url_for('signup') }}" style="color: #2563EB; font-weight: 600;">Create one</a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}
