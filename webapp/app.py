@@ -159,7 +159,7 @@ def _process_video_job(job_id, in_path, uid):
         target_frames = min(total_frames, MAX_VIDEO_FRAMES) if total_frames else MAX_VIDEO_FRAMES
         fps = cap.get(cv2.CAP_PROP_FPS) or 24
         size = (ms.IMG_SIZE, ms.IMG_SIZE)
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        fourcc = cv2.VideoWriter_fourcc(*"avc1")
 
         names = {
             "original": f"{uid}_original.mp4",

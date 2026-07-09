@@ -1,6 +1,26 @@
+# Core ML
 torch>=2.0
 torchvision>=0.15
-opencv-contrib-python>=4.8
-scikit-image>=0.21
 numpy>=1.24
+
+# Computer vision
+opencv-contrib-python>=4.8
+
+# Image quality metrics
+scikit-image>=0.21
+lpips>=0.1.4
+
+# Image I/O / plotting
+Pillow>=10.0
 matplotlib>=3.7
+
+# Progress bars
+tqdm>=4.65
+
+# Web app (Flask + dependencies)
+Flask>=3.0
+Werkzeug>=3.0
+
+# Misc utilities
+requests>=2.31
+scipy>=1.11
