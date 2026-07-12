@@ -63,6 +63,7 @@ def photo_to_sketch(photo_rgb, netG_A, device, mode="static", skip_stages=None, 
     with torch.no_grad():
         raw_fake = netG_A(photo_t, edges)
     raw_sketch_rgb = tensor_to_rgb(raw_fake)
+
     final_sketch = apply_pep(
         raw_sketch_rgb,
         photo_rgb,
@@ -71,6 +72,7 @@ def photo_to_sketch(photo_rgb, netG_A, device, mode="static", skip_stages=None, 
         clahe_clip_override=clahe_clip_limit,
     )
     return raw_sketch_rgb, final_sketch
+
 
 
 def sketch_to_photo(sketch_rgb, netG_B, device, mode="static", darken_factor=0.7,

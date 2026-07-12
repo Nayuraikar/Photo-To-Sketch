@@ -36,7 +36,7 @@ from skimage.metrics import (               # noqa: E402
 )
 
 from models import load_generators          # noqa: E402  (from src/)
-from inference import photo_to_sketch, sketch_to_photo, IMG_SIZE  # noqa: E402
+from webapp_inference import photo_to_sketch, sketch_to_photo, IMG_SIZE  # noqa: E402
 
 _device = "cuda" if torch.cuda.is_available() else "cpu"
 _netG_A = None
@@ -141,7 +141,9 @@ def process_photo_bgr(frame_bgr: np.ndarray, mode: str = "static") -> dict:
     rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
     rgb = _resize(rgb)
 
-    raw_sketch, final_sketch = photo_to_sketch(rgb, netG_A, device, mode=mode)
+    # Generate the sketch using the standard Canny thresholds
+    raw_sketch, final_sketch = photo_to_sketch(rgb, netG_A, device, mode=mode, canny_th=(100, 200))
+    
     _, regen_photo = sketch_to_photo(
         raw_sketch, netG_B, device, mode=mode, 
         darken_factor=1.0, skip_denoise=True

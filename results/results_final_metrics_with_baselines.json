@@ -1,0 +1,71 @@
+{
+  "epi_params_m": 11.388028,
+  "epi_fps_generator_only": 35.178800669353286,
+  "epi_fps_full_pipeline": 8.421793905466743,
+  "epi_edgessim_masked_full_pep": 0.7911350372847328,
+  "epi_edgessim_masked_no_pep": 0.5088180382070722,
+  "epi_edgessim_masked_circ": 0.5689215894393336,
+  "controlnet_params_m": 1220.800084,
+  "controlnet_fps_pipeline": 0.5602581980294066,
+  "controlnet_edgessim_masked": 0.3014277764408372,
+  "epi_fwd_fid": 228.23866946624867,
+  "epi_fwd_kid": 0.16675221920013428,
+  "epi_fwd_kid_std": 0.014541990123689175,
+  "controlnet_fwd_fid": 168.8371947767975,
+  "controlnet_fwd_kid": 0.12007565796375275,
+  "controlnet_fwd_kid_std": 0.009407962672412395,
+  "n_reference_sketches": 18,
+  "split_train_n": 170,
+  "split_val_n": 18,
+  "split_seed": 42,
+  "fps_n_runs": 20,
+  "timestamp": "2026-07-10T20:35:29.032860",
+  "cyclegan_params_m": 11.378179,
+  "cyclegan_fps_pipeline": 38.0708830998488,
+  "cyclegan_edgessim_masked": 0.4930320584689126,
+  "cyclegan_fwd_fid": 171.1469551008537,
+  "cyclegan_fwd_kid": 0.09830133616924286,
+  "cyclegan_fwd_kid_std": 0.0156516395509243,
+  "paper_reported_baselines": {
+    "weng_2024_pdcyclegan": {
+      "source": "Weng, Guo, Zhu \u2014 IEEE ASID 2024, Table I",
+      "model_name": "PDCycleGAN (their proposed method)",
+      "dataset": "CUHK-Student subset of CUFS, 188 pairs (88 train / 100 test) \u2014 same 188 photos/sketches as your CUFS folder, but 88/100 split not your 170/18",
+      "ssim": 0.7205,
+      "lpips": 0.2003,
+      "fid": 50.2782,
+      "params_m": "not_reported",
+      "fps": "not_reported"
+    },
+    "weng_2024_cyclegan_crosscheck": {
+      "source": "Weng, Guo, Zhu \u2014 IEEE ASID 2024, Table I, 'CycleGan' row",
+      "dataset": "CUHK-Student subset of CUFS, 188 pairs (88 train / 100 test)",
+      "ssim": 0.6933,
+      "lpips": 0.2302,
+      "fid": 65.573
+    },
+    "scagan_2023": {
+      "source": "Sudharson, Kumar, Mudassir \u2014 IEEE ICCCNT 2023, Table II ('Proposed method' row) and Table I (best loss combo, testing split)",
+      "dataset": "CUHK/CHUK dataset, 1197 sketches of 100 individuals",
+      "direction": "sketch -> photo (OPPOSITE of your photo -> sketch task) \u2014 do not place in the same FID/SSIM column as EPI/ControlNet/CycleGAN without flagging this",
+      "ssim": 0.789,
+      "psnr": 28.415,
+      "fid": "not_reported",
+      "params_m": "not_reported",
+      "fps": "not_reported"
+    },
+    "que_ddpm_2024": {
+      "source": "Que, Xiong, Wan, Xia, Liu \u2014 IEEE TCSVT 2024, Table II, CUHK block, 'Ours' row",
+      "dataset": "CUHK, 188 pairs (150 train / 38 test), augmented to ~5000 pairs via data augmentation before training",
+      "direction": "sketch -> photo (OPPOSITE of your photo -> sketch task) \u2014 same caveat as SCAGAN",
+      "sr_sim": 0.886,
+      "mssim": 0.8503,
+      "fid": 64.54,
+      "fsim": 0.8206,
+      "vif": 0.2251,
+      "is_score": 1.46,
+      "params_m": "not_reported",
+      "fps": "not_reported"
+    }
+  }
+}

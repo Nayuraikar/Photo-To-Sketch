@@ -1,0 +1,23 @@
+{
+  "epi_params_m": 11.388028,
+  "epi_fps_generator_only": 35.178800669353286,
+  "epi_fps_full_pipeline": 8.421793905466743,
+  "epi_edgessim_masked_full_pep": 0.7911350372847328,
+  "epi_edgessim_masked_no_pep": 0.5088180382070722,
+  "epi_edgessim_masked_circ": 0.5689215894393336,
+  "controlnet_params_m": 1220.800084,
+  "controlnet_fps_pipeline": 0.5602581980294066,
+  "controlnet_edgessim_masked": 0.3014277764408372,
+  "epi_fwd_fid": 228.23866946624867,
+  "epi_fwd_kid": 0.16675221920013428,
+  "epi_fwd_kid_std": 0.014541990123689175,
+  "controlnet_fwd_fid": 168.8371947767975,
+  "controlnet_fwd_kid": 0.12007565796375275,
+  "controlnet_fwd_kid_std": 0.009407962672412395,
+  "n_reference_sketches": 18,
+  "split_train_n": 170,
+  "split_val_n": 18,
+  "split_seed": 42,
+  "fps_n_runs": 20,
+  "timestamp": "2026-07-10T19:20:50.713064"
+}
