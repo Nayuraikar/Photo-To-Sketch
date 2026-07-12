@@ -21,3 +21,9 @@ Resources/
 
 # Large files and models
 *.zip
+
+# User generated webapp data
+webapp/static/uploads/*
+webapp/static/outputs/*
+!webapp/static/uploads/.gitkeep
+!webapp/static/outputs/.gitkeep
