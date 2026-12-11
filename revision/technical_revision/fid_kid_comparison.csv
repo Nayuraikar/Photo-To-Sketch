@@ -1,0 +1,14 @@
+method,metric,value,reference_protocol,provenance_and_compatibility
+Proposed full PEP,EdgeSSIM,0.7911382900305333,FFHQ-250,stored aggregate; central-crop Canny SSIM; IDs in final_eval.csv
+Standard CycleGAN,EdgeSSIM,0.4930320584689126,reported split; n unknown,stored aggregate only; baseline IDs unavailable
+ControlNet + SD1.5,EdgeSSIM,0.3014,reported split; n unknown,stored aggregate only; exact protocol unavailable
+Proposed full PEP,FID,228.23866946624867,18 references,stored aggregate; exact reference IDs unavailable
+Standard CycleGAN,FID,171.1469551008537,18 references,stored aggregate; no baseline checkpoint/outputs
+ControlNet + SD1.5,FID,168.8371947767975,18 references,stored aggregate; exact generated set unavailable
+Proposed full PEP,KID,0.16675221920013428,18 references,stored aggregate; exact reference IDs unavailable
+Standard CycleGAN,KID,0.09830133616924286,18 references,stored aggregate; no baseline checkpoint/outputs
+ControlNet + SD1.5,KID,0.12007565796375275,18 references,stored aggregate; exact generated set unavailable
+Raw generator,FID,56.66968660770482,CUFS-188,separate CUFS experiment; ImageNet Inception V3; not comparable to FFHQ aggregates
+Full PEP,FID,156.1353874627536,CUFS-188,separate CUFS experiment; ImageNet Inception V3; not comparable to FFHQ aggregates
+Raw generator,KID,0.030312370508909225,CUFS-188,separate CUFS experiment; 50 subsets of 100
+Full PEP,KID,0.17661423981189728,CUFS-188,separate CUFS experiment; 50 subsets of 100

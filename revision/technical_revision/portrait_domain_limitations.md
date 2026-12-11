@@ -1,0 +1,7 @@
+# Portrait-domain limitations
+
+Evidence is portrait/photo-to-sketch centered: 250 FFHQ portrait inputs, CUFS-named portrait pairs (188 local files; source provenance not documented locally), and a seeded robustness subset of 25 FFHQ portraits. Preprocessing resizes to 256×256; face alignment/cropping assumptions are not independently documented as a general-image protocol. The results do not establish performance on landscapes, objects, documents, or arbitrary photographs.
+
+Pose, illumination, occlusion, expression, age, skin tone, image quality and facial accessories are not comprehensively stratified. Identity/facial detail is not independently validated by a reliable identity model in the available environment. Edge priors can omit weak contours or emphasize texture; PEP may smooth or exaggerate details. Dataset coverage and pairing provenance should be clarified by authors, and broader demographic/domain validation is needed.
+
+**Manuscript-ready limitations:** “Our experiments evaluate portrait-domain photo-to-sketch synthesis using FFHQ inputs and CUFS-named portrait data at 256×256 resolution. The findings should not be generalized to arbitrary image categories. Evaluation does not comprehensively stratify pose, lighting, occlusion, image quality, or demographic subgroups, and identity preservation has not been independently validated. The local CUFS file pairing provenance also requires confirmation. Future work should assess broader domains and conduct human realism and identity-preservation studies.”

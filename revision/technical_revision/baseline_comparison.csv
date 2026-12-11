@@ -1,0 +1,5 @@
+method,EdgeSSIM,FID,KID,provenance_and_protocol
+Proposed EPI + full PEP,0.7911382900305333,228.23866946624867,0.16675221920013428,reported aggregate; full pipeline; reference metadata n=18; not independently reproducible from stored outputs
+Standard CycleGAN,0.4930320584689126,171.1469551008537,0.09830133616924286,reported aggregate only; no checkpoint/per-image outputs/sample IDs; reference metadata n=18
+ControlNet + Stable Diffusion 1.5,0.3014,168.8371947767975,0.12007565796375275,reported aggregate only; no generated set/checkpoint protocol locally; reference metadata n=18
+Raw EPI (generator only),0.5088180111388705,,,250 FFHQ IDs; reproduced EdgeSSIM; FID/KID not paired in this protocol

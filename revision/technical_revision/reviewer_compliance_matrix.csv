@@ -1,0 +1,13 @@
+reviewer,reviewer_concern,required_evidence,notebook_section,existing_or_generated_evidence,manuscript_section_to_update,new_evidence_artifact,status
+R1,Methodological novelty unclear,Evidence requirement,Novelty,source code + contribution matrix; no controlled prior isolation,manuscript sections: methods/results/discussion/limitations,,partially completed
+R1,Insufficient fair baseline comparison,Evidence requirement,Baseline audit,aggregate values preserved; missing baseline checkpoint/IDs/protocol,manuscript sections: methods/results/discussion/limitations,,blocked
+R1,Over-reliance on EdgeSSIM,Evidence requirement,Independent metrics,188 paired CUFS SSIM/LPIPS and FID/KID artifacts; no human rating,manuscript sections: methods/results/discussion/limitations,,partially completed
+R1,Sketch realism validation,Evidence requirement,Visual results,metric-ranked CUFS examples; incomplete matched baseline panels,manuscript sections: methods/results/discussion/limitations,,partially completed
+R1,Failure cases absent,Evidence requirement,Failure cases,best/median/worst/gain/drop metric-selected images,manuscript sections: methods/results/discussion/limitations,,partially completed
+R1,Dataset/domain generalization,Evidence requirement,Limitations,"250 FFHQ, 188 CUFS-named pairs; portrait scope stated",manuscript sections: methods/results/discussion/limitations,,partially completed
+R3,EPI significance against Standard CycleGAN,Evidence requirement,Paired significance,raw EPI n=250; baseline per-image and IDs absent,manuscript sections: methods/results/discussion/limitations,,blocked
+R3,FID/KID contradict structural metric,Evidence requirement,Trade-off,stored aggregate values and separate CUFS protocol analysis,manuscript sections: methods/results/discussion/limitations,,partially completed
+R3,EPI vs PEP attribution,Evidence requirement,Ablation,"ten CUFS configurations, paired metrics and source circularity",manuscript sections: methods/results/discussion/limitations,,partially completed
+R3,Robustness under perturbations,Evidence requirement,Robustness,"existing clean + eight perturbations, n=25",manuscript sections: methods/results/discussion/limitations,,completed with scope limitation
+R3,Runtime/computational evidence,Evidence requirement,Performance,local CPU run and historical logs separated; baseline hardware unknown,manuscript sections: methods/results/discussion/limitations,,partially completed
+R3,Manuscript terms and real-time claims,Evidence requirement,Terminology,final manuscript/PDF absent; available draft only,manuscript sections: methods/results/discussion/limitations,,author action required

@@ -1,0 +1,36 @@
+{
+  "source": "repository evidence artifacts; exact per-run manifests copied alongside this protocol",
+  "domains_separate": [
+    "FFHQ-250 portrait photo inputs with legacy Canny central-crop EdgeSSIM",
+    "CUFS-188 photo/sketch pairs for ablation and LPIPS",
+    "CUFS-188 paired real-sketch references for distribution metrics",
+    "CUFS matched seed-42 subset n=18; distinct from manuscript's unidentified 18 references"
+  ],
+  "fid_kid": {
+    "extractor": "ImageNet Inception V3 torchvision weights",
+    "resize": "299x299 bilinear",
+    "normalization": "ImageNet",
+    "kid": "cubic polynomial kernel; 50 subsets, size 100 for n=188; full-size subsets at n=18",
+    "caution": "legacy implementation emitted numerical warnings; PSD and sample-space SVD agree within 0.000082 on the same features, not independent package validation"
+  },
+  "lpips": {
+    "implementation": "LPIPS 0.1 AlexNet pretrained",
+    "reference": "paired CUFS artist sketch",
+    "n": 188
+  },
+  "paired_epi_test": {
+    "status": "BLOCKED",
+    "reason": "No per-image Standard CycleGAN results, baseline checkpoint or validated matching IDs/protocol",
+    "raw_epi_column": "results/final_eval.csv: sketch_raw_edge_ssim_masked",
+    "n_epi": 250,
+    "aggregate_delta": 0.0157859526
+  },
+  "optional_flags": {
+    "RUN_STANDARD_CYCLEGAN_TRAINING": false,
+    "RUN_STANDARD_CYCLEGAN_INFERENCE": false,
+    "RUN_EPI_INFERENCE": false,
+    "RUN_ADDITIONAL_PERCEPTUAL_EVALUATION": false,
+    "RUN_ADDITIONAL_ROBUSTNESS_INFERENCE": false,
+    "RUN_PAIRED_STATISTICS": true
+  }
+}

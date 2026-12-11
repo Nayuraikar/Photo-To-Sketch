@@ -1,0 +1,10 @@
+# Performance benchmark
+
+The saved evaluation terminal log reports 38.19 FPS for G_A and 9.34 FPS for photo-to-sketch PEP, with five warm-up runs and 20 timed runs, but does not identify the hardware or preserve enough timing metadata to reproduce the exact measurement. The historical JSON summary separately reports 35.18 and 8.42 FPS with 20 runs and no hardware metadata. These saved values are not mutually identical, and cannot be assigned confidently to a specific device.
+
+The revision benchmark ran on this macOS 27.0 arm64 host using CPU only (CUDA and MPS unavailable), 256x256 input, two separate 50-call blocks and five warm-ups per block. Across 100 timed calls, G_A mean/median latency was 198.99/199.06 ms (SD 5.26 ms, 5.03 FPS); the full photo-to-sketch PEP pipeline was 218.65/219.04 ms (SD 4.38 ms, 4.57 FPS). Timing uses `time.perf_counter`, synchronizing only if CUDA is active; file I/O and report plotting are excluded. The two blocks individually yielded 5.05 and 5.00 FPS for G_A, and 4.55 and 4.59 FPS for full PEP. An earlier 20-call evaluation-script timing on the same nominal host reported 2.79/2.73 FPS (five warm-ups); although the timer code also uses `time.perf_counter`, the reason for the substantial difference was not recorded and cannot be determined retrospectively. It is retained as a separate observation, not averaged with the 100-call benchmark. The saved historical hardware cannot be recovered. This host does not support a near real time claim; do not generalize this CPU result to other hardware.
+
+
+## Cross-baseline interpretation
+
+Stored Standard CycleGAN 38.07 FPS and proposed CPU measurements are not comparable because hardware/timing protocol differs or is unknown. Do not quote a speedup. The local CPU PEP result (4.57 FPS; ~218.65 ms/image) does not support near-real-time inference. Parameter count for the stored standard baseline is 11.378179M; proposed parameter count should be reported with the exact checkpoint/model definition and not interpreted as runtime alone.

@@ -1,0 +1,5 @@
+# EPI versus Standard CycleGAN paired significance
+
+**Status: blocked; no valid paired statistical test was run.** Raw EPI evidence is `results/final_eval.csv`, column `sketch_raw_edge_ssim_masked`: 250 unique FFHQ IDs, mean 0.508818. Stored Standard CycleGAN aggregate EdgeSSIM is 0.493032, giving a descriptive aggregate delta +0.015786. There are no Standard CycleGAN per-image scores, exact baseline IDs, generated outputs, or genuine Standard CycleGAN checkpoint in the repository. The local two checkpoints belong to the proposed EPI system.
+
+The original uploaded notebook Cell 9 provides a standard ResNet-9 CycleGAN training implementation and Cell 10 evaluation code, but Cell 10 requires `cfg["cg_path"]`; no such checkpoint is attached. Same sample count is not evidence of matching IDs. Since pair identity and matching protocol cannot be verified, bootstrap intervals, paired t/Wilcoxon tests and Cohen's dz are not reported. `standard_cyclegan_per_image.csv` and paired-difference files are intentionally absent. Do not infer significance from aggregate means.

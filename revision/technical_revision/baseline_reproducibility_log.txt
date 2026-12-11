@@ -1,0 +1,986 @@
+Original uploaded notebook: /Users/nayana/Downloads/photo2sketch-ablation.ipynb
+SHA256: 9b988b6e6652bce937ab053c3ff47936b1bd523d98046a68034c0b79d19dc65c
+Cell count: 38
+Inspection is read-only; no cells executed.
+
+CELL 0: type=code execution_count=None outputs=0 source_chars=73
+CELL 1: type=code execution_count=1 outputs=1 source_chars=437
+CELL 2: type=code execution_count=None outputs=0 source_chars=1047
+CELL 3: type=code execution_count=None outputs=0 source_chars=858
+CELL 4: type=code execution_count=2 outputs=2 source_chars=2658
+CELL 5: type=code execution_count=None outputs=0 source_chars=4187
+CELL 6: type=code execution_count=None outputs=0 source_chars=523
+CELL 7: type=code execution_count=None outputs=0 source_chars=7308
+CELL 8: type=code execution_count=None outputs=0 source_chars=1378
+SOURCE BEGIN
+import datetime
+final_results["timestamp"] = datetime.datetime.now().isoformat()
+with open("/kaggle/working/results_final_metrics.json", "w") as f:
+    json_module.dump(final_results, f, indent=2)
+
+r = final_results
+print(f"{'Metric':42s} {'Your EPI pipeline':>20s} {'ControlNet+SD1.5':>20s}")
+print(f"{'Params (M)':42s} {r['epi_params_m']:>20.2f} {r['controlnet_params_m']:>20.0f}")
+print(f"{'FPS, generator only (no PEP)':42s} {r['epi_fps_generator_only']:>20.2f} {'n/a':>20s}")
+print(f"{'FPS, full pipeline':42s} {r['epi_fps_full_pipeline']:>20.2f} {r['controlnet_fps_pipeline']:>20.2f}")
+print(f"{'EdgeSSIM masked, full PEP':42s} {r['epi_edgessim_masked_full_pep']:>20.4f} {r['controlnet_edgessim_masked']:>20.4f}")
+print(f"{'EdgeSSIM masked, no PEP':42s} {r['epi_edgessim_masked_no_pep']:>20.4f} {'n/a':>20s}")
+print(f"{'EdgeSSIM masked, PEP minus photo-ref':42s} {r['epi_edgessim_masked_circ']:>20.4f} {'n/a':>20s}")
+print(f"{'Fwd FID (leak-free, n={})'.format(r['n_reference_sketches']):42s} {r['epi_fwd_fid']:>20.3f} {r['controlnet_fwd_fid']:>20.3f}")
+print(f"{'Fwd KID (leak-free, n={})'.format(r['n_reference_sketches']):42s} {r['epi_fwd_kid']:>20.5f} {r['controlnet_fwd_kid']:>20.5f}")
+print(f"\\nsplit: train={r['split_train_n']} val={r['split_val_n']} seed={r['split_seed']}  timestamp={r['timestamp']}")
+print("Saved to /kaggle/working/results_final_metrics.json")
+SOURCE END
+CELL 9: type=code execution_count=None outputs=0 source_chars=6528
+SOURCE BEGIN
+import torch, torch.nn as nn, cv2, numpy as np, os, gc, random as pyrandom
+from torch.utils.data import Dataset, DataLoader
+import torchvision.transforms as T
+
+device = "cuda"
+RES = 256
+
+class ResBlock(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.ReflectionPad2d(1), nn.Conv2d(dim, dim, 3), nn.InstanceNorm2d(dim), nn.ReLU(True),
+            nn.ReflectionPad2d(1), nn.Conv2d(dim, dim, 3), nn.InstanceNorm2d(dim))
+    def forward(self, x): return x + self.block(x)
+
+class ResnetGenerator(nn.Module):
+    """Johnson et al. style generator per Zhu et al. Sec 4: 2 stride-2 convs, N resblocks, 2 half-strided convs, instance norm."""
+    def __init__(self, n_blocks=9):
+        super().__init__()
+        layers = [nn.ReflectionPad2d(3), nn.Conv2d(3, 64, 7), nn.InstanceNorm2d(64), nn.ReLU(True)]
+        c = 64
+        for _ in range(2):
+            layers += [nn.Conv2d(c, c*2, 3, stride=2, padding=1), nn.InstanceNorm2d(c*2), nn.ReLU(True)]
+            c *= 2
+        layers += [ResBlock(c) for _ in range(n_blocks)]
+        for _ in range(2):
+            layers += [nn.ConvTranspose2d(c, c//2, 3, stride=2, padding=1, output_padding=1),
+                       nn.InstanceNorm2d(c//2), nn.ReLU(True)]
+            c //= 2
+        layers += [nn.ReflectionPad2d(3), nn.Conv2d(c, 3, 7), nn.Tanh()]
+        self.model = nn.Sequential(*layers)
+    def forward(self, x): return self.model(x)
+
+class PatchDiscriminator(nn.Module):
+    """70x70 PatchGAN per Zhu et al. Sec 4."""
+    def __init__(self):
+        super().__init__()
+        def block(i, o, norm=True, stride=2):
+            layers = [nn.Conv2d(i, o, 4, stride=stride, padding=1)]
+            if norm: layers.append(nn.InstanceNorm2d(o))
+            layers.append(nn.LeakyReLU(0.2, True))
+            return layers
+        self.model = nn.Sequential(
+            *block(3, 64, norm=False), *block(64, 128), *block(128, 256),
+            *block(256, 512, stride=1), nn.Conv2d(512, 1, 4, stride=1, padding=1))
+    def forward(self, x): return self.model(x)
+
+class ImageBuffer:
+    """50-image history buffer, exactly as specified in Zhu et al. Sec 4 'Training details'
+    (following Shrivastava et al.) — updates D using a mix of current and past generated images
+    to reduce model oscillation."""
+    def __init__(self, capacity=50):
+        self.capacity = capacity
+        self.buffer = []
+    def push_and_pop(self, images):
+        result = []
+        for img in images:
+            img = img.unsqueeze(0)
+            if len(self.buffer) < self.capacity:
+                self.buffer.append(img)
+                result.append(img)
+            else:
+                if pyrandom.random() > 0.5:
+                    idx = pyrandom.randint(0, self.capacity - 1)
+                    result.append(self.buffer[idx].clone())
+                    self.buffer[idx] = img
+                else:
+                    result.append(img)
+        return torch.cat(result, dim=0)
+
+class UnpairedDS(Dataset):
+    def __init__(self, photo_dir, sketch_dir, photo_files, sketch_files):
+        self.photo_dir, self.sketch_dir = photo_dir, sketch_dir
+        self.photo_files, self.sketch_files = photo_files, list(sketch_files)
+        self.tf = T.Compose([T.ToTensor(), T.Normalize([0.5]*3, [0.5]*3)])
+    def __len__(self): return len(self.photo_files)
+    def __getitem__(self, idx):
+        pf = self.photo_files[idx]
+        sf = self.sketch_files[np.random.randint(len(self.sketch_files))]  # unpaired sample
+        photo = cv2.cvtColor(cv2.imread(os.path.join(self.photo_dir, pf)), cv2.COLOR_BGR2RGB)
+        photo = cv2.resize(photo, (RES, RES))
+        sketch = cv2.cvtColor(cv2.imread(os.path.join(self.sketch_dir, sf)), cv2.COLOR_BGR2RGB)
+        sketch = cv2.resize(sketch, (RES, RES))
+        return self.tf(photo), self.tf(sketch)
+
+train_photo_files = [p for (p, s) in train_pairs]
+train_sketch_files = [s for (p, s) in train_pairs]
+ds = UnpairedDS(CUFS_PHOTO_DIR, CUFS_SKETCH_DIR, train_photo_files, train_sketch_files)
+loader = DataLoader(ds, batch_size=1, shuffle=True, num_workers=0)
+
+G_A2B = ResnetGenerator().to(device)  # photo -> sketch
+G_B2A = ResnetGenerator().to(device)  # sketch -> photo
+D_A = PatchDiscriminator().to(device)
+D_B = PatchDiscriminator().to(device)
+
+opt_G = torch.optim.Adam(list(G_A2B.parameters()) + list(G_B2A.parameters()), lr=2e-4, betas=(0.5, 0.999))
+opt_D = torch.optim.Adam(list(D_A.parameters()) + list(D_B.parameters()), lr=2e-4, betas=(0.5, 0.999))
+l1 = nn.L1Loss()
+mse = nn.MSELoss()  # LSGAN loss, per Zhu et al. Eq. 5
+buffer_A = ImageBuffer(50)
+buffer_B = ImageBuffer(50)
+
+MAX_STEPS = 3000
+step = 0
+while step < MAX_STEPS:
+    for real_A, real_B in loader:
+        if step >= MAX_STEPS: break
+        real_A, real_B = real_A.to(device), real_B.to(device)
+
+        # --- Generators ---
+        opt_G.zero_grad()
+        fake_B = G_A2B(real_A); fake_A = G_B2A(real_B)
+        rec_A = G_B2A(fake_B);  rec_B = G_A2B(fake_A)
+        idt_A = G_B2A(real_A);  idt_B = G_A2B(real_B)
+
+        loss_idt = (l1(idt_A, real_A) + l1(idt_B, real_B)) * 5.0
+        loss_cycle = (l1(rec_A, real_A) + l1(rec_B, real_B)) * 10.0
+        pred_fake_B = D_B(fake_B); pred_fake_A = D_A(fake_A)
+        loss_gan = mse(pred_fake_B, torch.ones_like(pred_fake_B)) + mse(pred_fake_A, torch.ones_like(pred_fake_A))
+        loss_G = loss_gan + loss_cycle + loss_idt
+        loss_G.backward()
+        opt_G.step()
+
+        # --- Discriminators, using history-buffer fakes per Zhu et al. Sec 4 ---
+        opt_D.zero_grad()
+        buf_fake_A = buffer_A.push_and_pop(fake_A.detach())
+        buf_fake_B = buffer_B.push_and_pop(fake_B.detach())
+        pred_real_A = D_A(real_A); pred_fake_A = D_A(buf_fake_A)
+        pred_real_B = D_B(real_B); pred_fake_B = D_B(buf_fake_B)
+        loss_D = (mse(pred_real_A, torch.ones_like(pred_real_A)) + mse(pred_fake_A, torch.zeros_like(pred_fake_A)) +
+                  mse(pred_real_B, torch.ones_like(pred_real_B)) + mse(pred_fake_B, torch.zeros_like(pred_fake_B))) * 0.5
+        loss_D.backward()
+        opt_D.step()
+
+        step += 1
+        if step % 250 == 0:
+            print(f"step {step}/{MAX_STEPS}  loss_G={loss_G.item():.4f}  loss_D={loss_D.item():.4f}")
+
+CYCLEGAN_OUT = "/kaggle/working/std_cyclegan"
+os.makedirs(CYCLEGAN_OUT, exist_ok=True)
+torch.save(G_A2B.state_dict(), f"{CYCLEGAN_OUT}/G_A2B.pt")
+print("Std. CycleGAN (photo->sketch) trained and saved.")
+
+del D_A, D_B, G_B2A, opt_G, opt_D, loader
+gc.collect(); torch.cuda.empty_cache()
+SOURCE END
+CELL 10: type=code execution_count=None outputs=0 source_chars=4550
+SOURCE BEGIN
+import subprocess, re, json as json_module
+
+script2 = '''
+import sys, os, json, torch, cv2, numpy as np, time
+sys.path.insert(0, "/kaggle/working/photo-to-sketch/src")
+import evaluation as ev
+from inference import load_rgb
+
+device = "cuda"
+FFHQ_PHOTOS_DIR = "REPLACE_FFHQ_DIR"
+CUFS_SKETCH_DIR = "REPLACE_CUFS_SKETCH_DIR"
+G_PATH = "REPLACE_G_PATH"
+ffhq_test_files = REPLACE_FFHQ_FILES
+val_sketch_files = REPLACE_VAL_SKETCH_FILES
+RES = 256
+
+class ResBlock(torch.nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.block = torch.nn.Sequential(
+            torch.nn.ReflectionPad2d(1), torch.nn.Conv2d(dim, dim, 3), torch.nn.InstanceNorm2d(dim), torch.nn.ReLU(True),
+            torch.nn.ReflectionPad2d(1), torch.nn.Conv2d(dim, dim, 3), torch.nn.InstanceNorm2d(dim))
+    def forward(self, x): return x + self.block(x)
+
+class ResnetGenerator(torch.nn.Module):
+    def __init__(self, n_blocks=9):
+        super().__init__()
+        layers = [torch.nn.ReflectionPad2d(3), torch.nn.Conv2d(3, 64, 7), torch.nn.InstanceNorm2d(64), torch.nn.ReLU(True)]
+        c = 64
+        for _ in range(2):
+            layers += [torch.nn.Conv2d(c, c*2, 3, stride=2, padding=1), torch.nn.InstanceNorm2d(c*2), torch.nn.ReLU(True)]
+            c *= 2
+        layers += [ResBlock(c) for _ in range(n_blocks)]
+        for _ in range(2):
+            layers += [torch.nn.ConvTranspose2d(c, c//2, 3, stride=2, padding=1, output_padding=1),
+                       torch.nn.InstanceNorm2d(c//2), torch.nn.ReLU(True)]
+            c //= 2
+        layers += [torch.nn.ReflectionPad2d(3), torch.nn.Conv2d(c, 3, 7), torch.nn.Tanh()]
+        self.model = torch.nn.Sequential(*layers)
+    def forward(self, x): return self.model(x)
+
+G = ResnetGenerator().to(device)
+G.load_state_dict(torch.load(G_PATH, map_location=device))
+G.eval()
+
+def to_tensor_norm(img_rgb):
+    t = torch.from_numpy(cv2.resize(img_rgb, (RES, RES))).permute(2,0,1).float()/127.5 - 1.0
+    return t.unsqueeze(0).to(device)
+
+def from_tensor(t):
+    img = ((t.squeeze(0).permute(1,2,0).detach().cpu().numpy() + 1.0) * 127.5).clip(0,255).astype(np.uint8)
+    return img
+
+results = {}
+n_params_cyclegan = sum(p.numel() for p in G.parameters())
+results["cyclegan_params_m"] = n_params_cyclegan / 1e6
+
+sample_photo = load_rgb(os.path.join(FFHQ_PHOTOS_DIR, ffhq_test_files[0]))
+with torch.no_grad():
+    for _ in range(3): G(to_tensor_norm(sample_photo))
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    n_runs = 20
+    for _ in range(n_runs): G(to_tensor_norm(sample_photo))
+    torch.cuda.synchronize()
+    results["cyclegan_fps_pipeline"] = n_runs / (time.perf_counter() - start)
+
+masked_scores, gen_sketches_cg = [], []
+with torch.no_grad():
+    for f in ffhq_test_files:
+        photo = load_rgb(os.path.join(FFHQ_PHOTOS_DIR, f))
+        out = from_tensor(G(to_tensor_norm(photo)))
+        masked_scores.append(ev.edge_ssim_face_masked(out, photo))
+        gen_sketches_cg.append(out)
+results["cyclegan_edgessim_masked"] = float(np.mean(masked_scores))
+
+inception = ev.get_inception_model(device)
+real_sketches_18 = [ev.load_rgb(os.path.join(CUFS_SKETCH_DIR, f)) for f in val_sketch_files]
+feats_real = ev.get_inception_features(real_sketches_18, inception, device)
+feats_fake_cg = ev.get_inception_features(gen_sketches_cg, inception, device)
+results["cyclegan_fwd_fid"] = ev.compute_fid(feats_real, feats_fake_cg)
+kid_m, kid_s = ev.compute_kid(feats_real, feats_fake_cg)
+results["cyclegan_fwd_kid"] = kid_m
+results["cyclegan_fwd_kid_std"] = kid_s
+
+print("RESULTS_JSON_START")
+print(json.dumps(results))
+print("RESULTS_JSON_END")
+'''
+
+script2 = (script2
+    .replace("REPLACE_FFHQ_DIR", FFHQ_PHOTOS_DIR)
+    .replace("REPLACE_CUFS_SKETCH_DIR", CUFS_SKETCH_DIR)
+    .replace("REPLACE_G_PATH", f"{CYCLEGAN_OUT}/G_A2B.pt")
+    .replace("REPLACE_FFHQ_FILES", json_module.dumps(ffhq_test_files))
+    .replace("REPLACE_VAL_SKETCH_FILES", json_module.dumps(val_sketch_files)))
+
+with open("/kaggle/working/run_cyclegan_benchmark.py", "w") as fh:
+    fh.write(script2)
+
+result = subprocess.run(["python", "/kaggle/working/run_cyclegan_benchmark.py"], capture_output=True, text=True)
+print(result.stdout[-1500:])
+if result.returncode != 0:
+    print(result.stderr[-3000:])
+    raise RuntimeError("cyclegan benchmark subprocess failed — see stderr above")
+
+m = re.search(r"RESULTS_JSON_START\n(.*)\nRESULTS_JSON_END", result.stdout, re.DOTALL)
+cyclegan_results = json_module.loads(m.group(1))
+final_results.update(cyclegan_results)
+print(json_module.dumps(cyclegan_results, indent=2))
+SOURCE END
+CELL 11: type=code execution_count=None outputs=0 source_chars=5056
+SOURCE BEGIN
+import datetime
+
+# Values transcribed directly from each paper's own results tables. "not_reported" means the
+# paper genuinely does not publish that metric — not a gap you need to fill.
+paper_reported = {
+    "weng_2024_pdcyclegan": {
+        "source": "Weng, Guo, Zhu — IEEE ASID 2024, Table I",
+        "model_name": "PDCycleGAN (their proposed method)",
+        "dataset": "CUHK-Student subset of CUFS, 188 pairs (88 train / 100 test) — same 188 photos/sketches as your CUFS folder, but 88/100 split not your 170/18",
+        "ssim": 0.7205,
+        "lpips": 0.2003,
+        "fid": 50.2782,
+        "params_m": "not_reported",
+        "fps": "not_reported",
+    },
+    # Bonus: Weng et al. also benchmarked *standard* CycleGAN themselves, on the same 188-pair
+    # dataset. Useful as an independent literature cross-check against your own Cell 5 run
+    # (different split ratio, so treat as a sanity check, not a strict apples-to-apples number).
+    "weng_2024_cyclegan_crosscheck": {
+        "source": "Weng, Guo, Zhu — IEEE ASID 2024, Table I, 'CycleGan' row",
+        "dataset": "CUHK-Student subset of CUFS, 188 pairs (88 train / 100 test)",
+        "ssim": 0.6933,
+        "lpips": 0.2302,
+        "fid": 65.5730,
+    },
+    "scagan_2023": {
+        "source": "Sudharson, Kumar, Mudassir — IEEE ICCCNT 2023, Table II ('Proposed method' row) and Table I (best loss combo, testing split)",
+        "dataset": "CUHK/CHUK dataset, 1197 sketches of 100 individuals",
+        "direction": "sketch -> photo (OPPOSITE of your photo -> sketch task) — do not place in the same FID/SSIM column as EPI/ControlNet/CycleGAN without flagging this",
+        "ssim": 0.789,     # testing SSIM at Pixel=0.4, Context=0.6 (their best config)
+        "psnr": 28.415,    # testing PSNR, same config
+        "fid": "not_reported",  # paper only reports SSIM/PSNR, never FID
+        "params_m": "not_reported",
+        "fps": "not_reported",
+    },
+    "que_ddpm_2024": {
+        "source": "Que, Xiong, Wan, Xia, Liu — IEEE TCSVT 2024, Table II, CUHK block, 'Ours' row",
+        "dataset": "CUHK, 188 pairs (150 train / 38 test), augmented to ~5000 pairs via data augmentation before training",
+        "direction": "sketch -> photo (OPPOSITE of your photo -> sketch task) — same caveat as SCAGAN",
+        "sr_sim": 0.8860,
+        "mssim": 0.8503,
+        "fid": 64.54,
+        "fsim": 0.8206,
+        "vif": 0.2251,
+        "is_score": 1.46,
+        "params_m": "not_reported",
+        "fps": "not_reported",
+    },
+}
+
+r = final_results
+print(f"{'Model':32s} {'Params(M)':>10s} {'FPS':>8s} {'EdgeSSIM/SSIM':>14s} {'FID':>10s}")
+print(f"{'EPI (yours)':32s} {r['epi_params_m']:>10.2f} {r['epi_fps_full_pipeline']:>8.2f} {r['epi_edgessim_masked_full_pep']:>14.4f} {r['epi_fwd_fid']:>10.3f}")
+print(f"{'ControlNet+SD1.5':32s} {r['controlnet_params_m']:>10.0f} {r['controlnet_fps_pipeline']:>8.2f} {r['controlnet_edgessim_masked']:>14.4f} {r['controlnet_fwd_fid']:>10.3f}")
+print(f"{'Std. CycleGAN (run, yours)':32s} {r['cyclegan_params_m']:>10.2f} {r['cyclegan_fps_pipeline']:>8.2f} {r['cyclegan_edgessim_masked']:>14.4f} {r['cyclegan_fwd_fid']:>10.3f}")
+print(f"{'[paper] Weng CycleGAN x-check':32s} {'n/r':>10s} {'n/r':>8s} {paper_reported['weng_2024_cyclegan_crosscheck']['ssim']:>14.4f} {paper_reported['weng_2024_cyclegan_crosscheck']['fid']:>10.3f}")
+print(f"{'[paper] Weng PDCycleGAN':32s} {'n/r':>10s} {'n/r':>8s} {paper_reported['weng_2024_pdcyclegan']['ssim']:>14.4f} {paper_reported['weng_2024_pdcyclegan']['fid']:>10.3f}")
+print(f"{'[paper] SCAGAN (sketch->photo!)':32s} {'n/r':>10s} {'n/r':>8s} {paper_reported['scagan_2023']['ssim']:>14.4f} {'n/r':>10s}")
+print(f"{'[paper] Que DDPM (sketch->photo!)':32s} {'n/r':>10s} {'n/r':>8s} {paper_reported['que_ddpm_2024']['mssim']:>14.4f} {paper_reported['que_ddpm_2024']['fid']:>10.3f}")
+
+print("""
+Caveats to state wherever this table is reused:
+1. EPI / ControlNet / CycleGAN rows are measured BY YOU, on YOUR data, YOUR 170/18 split.
+2. The [paper] rows are each paper's OWN numbers, on THEIR OWN dataset and split — not run
+   by you, not on your held-out 18. Treat as literature context, not a controlled comparison.
+3. Weng's PDCycleGAN row and CycleGAN cross-check row both come from the CUHK-Student subset
+   of CUFS — same 188 underlying pairs as yours, but their 88/100 split, not your 170/18.
+4. SCAGAN and Que et al. are sketch->photo, the REVERSE of your photo->sketch task. Their SSIM/
+   FID numbers are not measuring the same transformation and should be labeled accordingly if
+   shown next to your photo->sketch metrics.
+5. SCAGAN never reports FID at all (SSIM/PSNR only) — that's a genuine gap in their paper, not
+   missing data on your end.
+""")
+
+final_results["timestamp"] = datetime.datetime.now().isoformat()
+final_results["paper_reported_baselines"] = paper_reported
+with open("/kaggle/working/results_final_metrics_with_baselines.json", "w") as f:
+    json_module.dump(final_results, f, indent=2, default=str)
+print("Saved to /kaggle/working/results_final_metrics_with_baselines.json")
+SOURCE END
+CELL 12: type=code execution_count=3 outputs=1 source_chars=5485
+SOURCE BEGIN
+# ===== NEW CELL A: setup + shared helpers (run once, after your Cell 5 has defined the split) =====
+import os, sys, json, subprocess
+
+!pip install lpips --no-deps -q
+
+cfg = dict(
+    src="/kaggle/working/photo-to-sketch/src",
+    ffhq_dir=FFHQ_PHOTOS_DIR,
+    ffhq_files=ffhq_test_files,
+    cufs_photo_dir=CUFS_PHOTO_DIR,
+    cufs_sketch_dir=CUFS_SKETCH_DIR,
+    val_pairs=[list(p) for p in val_pairs],          # the 18 held-out (photo, sketch) pairs
+    ckpt_a=CKPT_A,
+    cn_dir="/kaggle/working/controlnet_sketch",
+    cg_path="/kaggle/working/std_cyclegan/G_A2B.pt",
+)
+json.dump(cfg, open("/kaggle/working/cfg.json", "w"))
+
+common_code = r'''
+import os, sys, json, time, numpy as np, cv2, torch
+import torch.nn as nn
+cfg = json.load(open("/kaggle/working/cfg.json"))
+sys.path.insert(0, cfg["src"])
+import evaluation as ev
+from inference import load_rgb, photo_to_sketch, to_tensor
+from edge_priors import compute_edge_priors
+from models import load_generators
+from skimage.metrics import structural_similarity as _ssim, peak_signal_noise_ratio as _psnr
+from scipy.stats import wilcoxon
+
+device = "cuda"
+IMG_EXT = (".jpg", ".jpeg", ".png")
+
+def to_uint8(t):
+    return ((t.squeeze(0).permute(1, 2, 0).detach().cpu().numpy() + 1.0) * 127.5).clip(0, 255).astype(np.uint8)
+
+def to3(x):
+    x = np.asarray(x)
+    if x.dtype != np.uint8:
+        x = (x * 255 if x.max() <= 1.0 else x).clip(0, 255).astype(np.uint8)
+    if x.ndim == 2:
+        x = np.stack([x] * 3, -1)
+    return x
+
+def gray256(x):
+    x = to3(x)
+    g = cv2.cvtColor(x, cv2.COLOR_RGB2GRAY)
+    return cv2.resize(g, (256, 256), interpolation=cv2.INTER_AREA)
+
+_LP = None
+def lpips_dist(a, b):
+    global _LP
+    import lpips
+    if _LP is None:
+        _LP = lpips.LPIPS(net="alex", verbose=False).to(device).eval()
+    def prep(x):
+        x = cv2.resize(to3(x), (256, 256), interpolation=cv2.INTER_AREA)
+        return torch.from_numpy(x).permute(2, 0, 1).float().div(127.5).sub(1).unsqueeze(0).to(device)
+    with torch.no_grad():
+        return float(_LP(prep(a), prep(b)).item())
+
+def _gm(z):
+    z = z.astype(np.float32)
+    return np.hypot(cv2.Sobel(z, cv2.CV_32F, 1, 0), cv2.Sobel(z, cv2.CV_32F, 0, 1))
+
+def gt_metrics(gen, gt):
+    """Generated sketch vs real hand-drawn sketch (grayscale, 256x256)."""
+    g, r = gray256(gen), gray256(gt)
+    ge, re = _gm(g), _gm(r)
+    dr = float(max(ge.max(), re.max()) - min(ge.min(), re.min()) + 1e-8)
+    return dict(ssim=float(_ssim(g, r, data_range=255)),
+                psnr=float(_psnr(r, g, data_range=255)),
+                mae=float(np.abs(g.astype(float) - r.astype(float)).mean()),
+                lpips=lpips_dist(g, r),
+                edgessim_gt=float(_ssim(ge, re, data_range=dr)))
+
+def rgb_metrics(a, b):
+    """Two RGB images (photo domain) -> SSIM / PSNR / MAE / LPIPS."""
+    a = cv2.resize(to3(a), (256, 256), interpolation=cv2.INTER_AREA)
+    b = cv2.resize(to3(b), (256, 256), interpolation=cv2.INTER_AREA)
+    return dict(ssim=float(_ssim(a, b, channel_axis=-1, data_range=255)),
+                psnr=float(_psnr(b, a, data_range=255)),
+                mae=float(np.abs(a.astype(float) - b.astype(float)).mean()),
+                lpips=lpips_dist(a, b))
+
+def boot(x, n=10000, seed=0):
+    x = np.asarray(x, float); x = x[~np.isnan(x)]
+    if len(x) == 0:
+        return [float("nan")] * 3
+    rng = np.random.default_rng(seed)
+    m = rng.choice(x, (n, len(x))).mean(1)
+    return [float(x.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))]
+
+def paired_stats(a, b, n=10000, seed=0):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ok = ~(np.isnan(a) | np.isnan(b)); d = (a - b)[ok]
+    if len(d) == 0:
+        return dict(mean_diff=float("nan"), ci_lo=float("nan"), ci_hi=float("nan"), p_wilcoxon=float("nan"), n=0)
+    m = boot(d, n, seed)
+    try:
+        p = float(wilcoxon(d).pvalue)
+    except Exception:
+        p = float("nan")
+    return dict(mean_diff=m[0], ci_lo=m[1], ci_hi=m[2], p_wilcoxon=p, n=int(len(d)))
+
+def load_refs():
+    cs = cfg["cufs_sketch_dir"]
+    gt18 = [load_rgb(os.path.join(cs, s)) for _, s in cfg["val_pairs"]]
+    files = sorted(f for f in os.listdir(cs) if f.lower().endswith(IMG_EXT))
+    r188 = [load_rgb(os.path.join(cs, f)) for f in files]
+    return gt18, r188
+
+def fid_kid(feats_ref, feats_fake):
+    fid = ev.compute_fid(feats_ref, feats_fake)
+    km, ks = ev.compute_kid(feats_ref, feats_fake)
+    return dict(fid=float(fid), kid=float(km), kid_std=float(ks))
+'''
+open("/kaggle/working/common.py", "w").write(common_code)
+
+def run_script(code, name):
+    path = f"/kaggle/working/{name}.py"
+    open(path, "w").write(code)
+    p = subprocess.Popen(["python", "-u", path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, cwd="/kaggle/working")
+    for line in p.stdout:
+        print(line, end="")
+    p.wait()
+    if p.returncode != 0:
+        raise RuntimeError(f"{name} failed, see log above")
+
+# quick diagnostic: confirms helper APIs, prints stage names and checkpoint files
+diag = r'''
+from common import *
+import ablate_structural as abl, inference, inspect
+print("photo_to_sketch params:", list(inspect.signature(inference.photo_to_sketch).parameters))
+print("score_config params   :", list(inspect.signature(abl.score_config).parameters))
+print("RELEVANT_STAGES       :", abl.RELEVANT_STAGES)
+print("checkpoint files      :", os.listdir(os.path.dirname(cfg["ckpt_a"])))
+import lpips; print("lpips OK")
+'''
+run_script(diag, "diag")
+SOURCE END
+OUTPUT 0: [2K   [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m53.8/53.8 kB[0m [31m2.0 MB/s[0m eta [36m0:00:00[0m
+[?25hphoto_to_sketch params: ['photo_rgb', 'netG_A', 'device', 'mode', 'skip_stages', 'clahe_clip_limit']
+score_config params   : ['photo_files', 'photos_dir', 'netG_A', 'device', 'mode', 'skip_stages', 'landmarker']
+RELEVANT_STAGES       : {'static': ['bilateral', 'lab_hist_match', 'guided_filter', 'clahe', 'unsharp', 'poisson_blend', 'gamma'], 'live': ['bilateral', 'lab_hist_match', 'guided_filter', 'clahe', 'unsharp', 'poisson_blend', 'gamma'], 'video': ['laplacian_smooth', 'lab_hist_match', 'sat_bright_boost', 'unsharp', 'poisson_blend', 'clahe', 'gamma']}
+checkpoint files      : ['best_modelB.pt', 'best_modelA.pt']
+lpips OK
+
+CELL 13: type=code execution_count=4 outputs=1 source_chars=531
+SOURCE BEGIN
+import ast
+path = "/kaggle/working/photo-to-sketch/src/pep_pipeline.py"
+src = open(path).read(); tree = ast.parse(src)
+want = {"stage_lab_histogram_match", "stage_poisson_blend", "stage_gamma_tone_map",
+        "stage_guided_filter", "stage_clahe"}
+for n in tree.body:
+    if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "MODE_PRESETS" for t in n.targets):
+        print(ast.get_source_segment(src, n), "\n")
+    if isinstance(n, ast.FunctionDef) and n.name in want:
+        print(ast.get_source_segment(src, n), "\n")
+SOURCE END
+OUTPUT 0: MODE_PRESETS = {
+    "static": dict(
+        bilateral_d=15, bilateral_sigma_color=100, bilateral_sigma_space=150,
+        hist_match_alpha=0.65,
+        guided_radius=12, guided_eps=1300.5,
+        clahe_clip=1.0, clahe_tile=(16, 16),
+        unsharp_strength=0.05,
+        poisson_margin=20,
+        gamma=1.4,
+    ),
+    "live": dict(
+        bilateral_d=5, bilateral_sigma_color=50, bilateral_sigma_space=50,
+        hist_match_alpha=0.35,
+        guided_radius=6, guided_eps=1e-3 * (255 ** 2),   # was 1e-3
+        clahe_clip=1.1, clahe_tile=(16, 16),
+        unsharp_strength=0.55,
+        poisson_margin=15,
+        gamma=1.0,
+    ),
+    "video": dict(
+        hist_match_alpha=0.35,
+        clahe_clip=0.9, clahe_tile=(16, 16),
+        unsharp_strength=0.55,
+        poisson_margin=15,
+        saturation_mult=1.5,
+        brightness_mult=1.2,
+        gamma=1.0,
+    ),
+} 
+
+def stage_lab_histogram_match(img_rgb, reference_rgb, alpha=0.35):
+    """Match the generated sketch's LAB luminance distribution toward the source
+    photo's, but only partially (alpha-blended) rather than a hard full replace.
+    A full match forces the photo's own lighting asymmetry wholesale into the
+    sketch's tone, which is what produced the visible left/right split artifact;
+    blending it in at a fraction keeps some tonal consistency benefit without
+    overriding the sketch's own natural tonal structure."""
+    img_lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+    ref_lab = cv2.cvtColor(reference_rgb, cv2.COLOR_RGB2LAB)
+    matched_l = match_histograms(img_lab[:, :, 0], ref_lab[:, :, 0]).astype(np.float32)
+    original_l = img_lab[:, :, 0].astype(np.float32)
+    blended_l = original_l * (1 - alpha) + matched_l * alpha
+    img_lab[:, :, 0] = blended_l.clip(0, 255).astype(np.uint8)
+    return cv2.cvtColor(img_lab, cv2.COLOR_LAB2RGB) 
+
+def stage_guided_filter(img_rgb, guide_rgb, radius, eps):
+    guide_gray = cv2.cvtColor(guide_rgb, cv2.COLOR_RGB2GRAY)
+    out = np.zeros_like(img_rgb)
+    for c in range(3):
+        out[:, :, c] = guidedFilter(guide_gray, img_rgb[:, :, c], radius, eps)
+    return out 
+
+def stage_clahe(img_rgb, clip_limit, tile_grid_size):
+    lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+    clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid_size)
+    lab[:, :, 0] = clahe.apply(lab[:, :, 0])
+    return cv2.cvtColor(lab, cv2.COLOR_LAB2RGB) 
+
+def stage_poisson_blend(sharpened_rgb, base_rgb, margin=15):
+    """Gradient-domain (Poisson) blend of the sharpened detail layer back onto the
+    pre-sharpening base image. Uses a mask with a margin from the image border
+    (rather than a full-frame mask touching every edge) so seamlessClone has a
+    defined boundary to blend against — a full-frame mask with no margin caused
+    the solver to drift, producing a visible light blotch/discoloration artifact
+    on the face (confirmed via test_poisson_fix.py / poisson_fix_compare.png)."""
+    h, w = base_rgb.shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+    mask[margin:h - margin, margin:w - margin] = 255
+    center = (w // 2, h // 2)
+    # seamlessClone expects BGR
+    src_bgr = cv2.cvtColor(sharpened_rgb, cv2.COLOR_RGB2BGR)
+    dst_bgr = cv2.cvtColor(base_rgb, cv2.COLOR_RGB2BGR)
+    blended_bgr = cv2.seamlessClone(src_bgr, dst_bgr, mask, center, cv2.MIXED_CLONE)
+    return cv2.cvtColor(blended_bgr, cv2.COLOR_BGR2RGB) 
+
+def stage_gamma_tone_map(img_rgb, gamma):
+    normalized = img_rgb.astype(np.float32) / 255.0
+    mapped = np.power(normalized, gamma)
+    return (mapped * 255).clip(0, 255).astype(np.uint8) 
+
+
+CELL 14: type=code execution_count=5 outputs=1 source_chars=8001
+SOURCE BEGIN
+scriptX = r'''
+from common import *
+import random, csv, pep_pipeline as pp, ablate_structural as abl
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from scipy.stats import wasserstein_distance
+
+T0 = time.time()
+netG_A, _ = load_generators(cfg["ckpt_a"], device=device); netG_A.eval()
+stages = list(abl.RELEVANT_STAGES["static"])
+P = pp.MODE_PRESETS["static"]
+print("static preset:", dict(P))
+
+def run(img, dis=()):
+    return to3(photo_to_sketch(img, netG_A, device, mode="static", skip_stages=set(dis))[1])
+def gray(x): return cv2.cvtColor(to3(x), cv2.COLOR_RGB2GRAY)
+def hist(gs):
+    h = np.zeros(256)
+    for g in gs: h += np.bincount(g.ravel(), minlength=256)
+    return h / h.sum()
+def w1(gs, ref): return float(wasserstein_distance(np.arange(256), np.arange(256), hist(gs), ref))
+def rd(d, f): return load_rgb(os.path.join(d, f))
+
+configs = {"Full": set(), "No PEP": set(stages)}
+for s in stages: configs["minus " + s] = {s}
+
+val = cfg["val_pairs"]
+val_p = [rd(cfg["cufs_photo_dir"], p) for p, _ in val]
+val_g = [rd(cfg["cufs_sketch_dir"], s) for _, s in val]
+pf = sorted(f for f in os.listdir(cfg["cufs_photo_dir"]) if f.lower().endswith(IMG_EXT))
+sf = sorted(f for f in os.listdir(cfg["cufs_sketch_dir"]) if f.lower().endswith(IMG_EXT))
+vset = {p for p, _ in val}
+train = [(p, s) for p, s in zip(pf, sf) if p not in vset]
+tune = random.Random(0).sample(train, 40)
+tune_p = [rd(cfg["cufs_photo_dir"], p) for p, _ in tune]
+tune_g = [rd(cfg["cufs_sketch_dir"], s) for _, s in tune]
+train_ref = hist([gray(rd(cfg["cufs_sketch_dir"], s)) for _, s in train])
+print("val", len(val_p), "| train", len(train), "| tune subset", len(tune), flush=True)
+
+# ---------------- 1. leave-one-out vs real sketches ----------------
+print("\n##### 1. LEAVE-ONE-OUT vs REAL SKETCHES (18 held-out CUFS pairs) #####")
+PER = {}
+for name, dis in configs.items():
+    gm = [gt_metrics(run(p, dis), g) for p, g in zip(val_p, val_g)]
+    PER[name] = {k: [m[k] for m in gm] for k in gm[0]}
+    print(f"  done {name:28s} {time.time()-T0:5.0f}s", flush=True)
+METRICS = [("ssim", 1), ("psnr", 1), ("mae", -1), ("lpips", -1), ("edgessim_gt", 1)]
+rows = []
+for s in stages:
+    for k, good in METRICS:
+        ps = paired_stats(PER["Full"][k], PER["minus " + s][k])
+        rows.append(dict(stage=s, metric=k, good=good, full=float(np.mean(PER["Full"][k])),
+                         without=float(np.mean(PER["minus " + s][k])), effect=ps["mean_diff"],
+                         lo=ps["ci_lo"], hi=ps["ci_hi"], p=ps["p_wilcoxon"]))
+for r in rows:
+    if not np.isfinite(r["p"]): r["p"] = 1.0
+order = sorted(range(len(rows)), key=lambda i: rows[i]["p"]); run_max = 0.0
+for rank, i in enumerate(order):
+    run_max = max(run_max, min(1.0, (len(rows) - rank) * rows[i]["p"])); rows[i]["p_holm"] = run_max
+for r in rows:
+    r["verdict"] = ("HELPS" if np.sign(r["effect"]) == r["good"] else "HURTS") if r["p_holm"] < 0.05 else "no clear effect"
+print("effect = Full - without stage | SSIM/PSNR/EdgeSSIM: + = stage helps | MAE/LPIPS: - = stage helps")
+print(f"{'stage':15s}{'metric':13s}{'full':>9s}{'without':>9s}{'effect':>10s}{'95% CI':>22s}{'p_holm':>10s}  verdict")
+for r in rows:
+    print(f"{r['stage']:15s}{r['metric']:13s}{r['full']:9.4f}{r['without']:9.4f}{r['effect']:+10.4f}"
+          f"{'[%+.4f,%+.4f]' % (r['lo'], r['hi']):>22s}{r['p_holm']:10.2e}  {r['verdict']}")
+print("\nwhole-pipeline means (18 held-out):")
+print(f"{'config':26s}" + "".join(f"{k:>13s}" for k, _ in METRICS))
+for n in configs:
+    print(f"{n:26s}" + "".join(f"{np.mean(PER[n][k]):13.4f}" for k, _ in METRICS))
+with open("/kaggle/working/table_leave_one_out_gt.csv", "w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+json.dump(dict(per_image=PER, rows=rows), open("/kaggle/working/results_loo_gt.json", "w"), indent=1)
+
+# ---------------- 2. firing + tonal profile ----------------
+print("\n##### 2. IS EACH STAGE FIRING? + TONAL PROFILE (40 FFHQ) #####")
+ffq = [rd(cfg["ffhq_dir"], f) for f in cfg["ffhq_files"][:40]]
+ref_h = hist([gray(x) for x in load_refs()[1]])
+O = {n: [gray(run(p, d)) for p in ffq] for n, d in configs.items()}
+print(f"{'config':26s}{'imgs changed':>14s}{'mean|diff|':>12s}")
+for n in configs:
+    if n == "Full": continue
+    d = [np.abs(a.astype(np.float32) - b.astype(np.float32)) for a, b in zip(O["Full"], O[n])]
+    print(f"{n:26s}{sum(x.max() > 0 for x in d):>10d}/40{np.mean([x.mean() for x in d]):12.3f}")
+print(f"\n{'config':26s}{'mean':>8s}{'median':>8s}{'>=240':>8s}{'<=15':>8s}{'W1 to CUFS':>12s}")
+for n in configs:
+    gs = O[n]
+    print(f"{n:26s}{np.mean([g.mean() for g in gs]):8.1f}{np.mean([np.median(g) for g in gs]):8.1f}"
+          f"{np.mean([(g >= 240).mean() for g in gs]):8.3f}{np.mean([(g <= 15).mean() for g in gs]):8.3f}{w1(gs, ref_h):12.2f}")
+print(f"{time.time()-T0:.0f}s elapsed", flush=True)
+
+# ---------------- 3. tuning on CUFS TRAIN pairs, validate on held-out 18 ----------------
+print("\n##### 3. TUNING gamma and LAB alpha (tune on 40 CUFS train pairs, validate on 18 held-out) #####")
+def score(photos, gts, ref):
+    outs = [run(p) for p in photos]
+    gm = [gt_metrics(o, g) for o, g in zip(outs, gts)]
+    d = {k: float(np.mean([m[k] for m in gm])) for k in gm[0]}
+    d["W1"] = w1([gray(o) for o in outs], ref)
+    return d
+def sweep(key, grid):
+    base, res = P[key], {}
+    try:
+        for v in grid:
+            P[key] = v; res[v] = score(tune_p, tune_g, train_ref)
+    finally:
+        P[key] = base
+    print(f"\n{key} sweep (current = {base})")
+    print(f"{'value':>8s}{'SSIM':>9s}{'PSNR':>9s}{'MAE':>9s}{'LPIPS':>9s}{'EdgeSSIM':>10s}{'W1':>8s}")
+    for v, d in res.items():
+        print(f"{v:8.3f}{d['ssim']:9.4f}{d['psnr']:9.3f}{d['mae']:9.3f}{d['lpips']:9.4f}{d['edgessim_gt']:10.4f}{d['W1']:8.2f}"
+              + ("   <- current" if v == base else ""), flush=True)
+    return res
+base_g, base_a = P["gamma"], P["hist_match_alpha"]
+gres = sweep("gamma", sorted(set([round(base_g * m, 3) for m in (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)] + [1.0])))
+ares = sweep("hist_match_alpha", sorted(set([0.0, 0.2, 0.4, 0.6, 0.8, 1.0, base_a])))
+bg = min(gres, key=lambda v: gres[v]["lpips"]); ba = min(ares, key=lambda v: ares[v]["lpips"])
+print(f"\nbest by LPIPS on tuning split: gamma={bg} (current {base_g}) | lab alpha={ba} (current {base_a})")
+def val_gm(): return [gt_metrics(run(p), g) for p, g in zip(val_p, val_g)]
+try:
+    P["gamma"], P["hist_match_alpha"] = base_g, base_a; gm0 = val_gm()
+    P["gamma"], P["hist_match_alpha"] = bg, ba; gm1 = val_gm()
+finally:
+    P["gamma"], P["hist_match_alpha"] = base_g, base_a
+print("VALIDATION on 18 held-out pairs: tuned minus current (SSIM/PSNR/EdgeSSIM + = better; MAE/LPIPS - = better)")
+for k, good in METRICS:
+    ps = paired_stats([m[k] for m in gm1], [m[k] for m in gm0])
+    print(f"  {k:12s}{ps['mean_diff']:+9.4f}  [{ps['ci_lo']:+.4f},{ps['ci_hi']:+.4f}]  p={ps['p_wilcoxon']:.3g}")
+
+# ---------------- 4. figure (fixed first 3 FFHQ images) ----------------
+IDX = [0, 1, 2]
+imgs = [rd(cfg["ffhq_dir"], cfg["ffhq_files"][i]) for i in IDX]
+cols = [("Input", None), ("No PEP", set(stages)), ("Full PEP", set())] + [("- " + s, {s}) for s in stages]
+def crop(im):
+    h, w = im.shape[:2]; return im[int(.30 * h):int(.58 * h), int(.18 * w):int(.82 * w)]
+for tag, fn in [("full", lambda im: im), ("crop", crop)]:
+    fig, ax = plt.subplots(len(imgs), len(cols), figsize=(1.9 * len(cols), (1.9 if tag == "full" else 1.0) * len(imgs) + .5))
+    for r, p in enumerate(imgs):
+        for c, (title, dis) in enumerate(cols):
+            im = p if dis is None else run(p, dis)
+            ax[r, c].imshow(fn(im)); ax[r, c].axis("off")
+            if r == 0: ax[r, c].set_title(title, fontsize=8)
+    plt.tight_layout(); plt.savefig(f"/kaggle/working/fig_ablation_{tag}.png", dpi=220); plt.close()
+print("\nsaved fig_ablation_full.png, fig_ablation_crop.png | total", round(time.time() - T0), "s")
+'''
+run_script(scriptX, "run_everything")
+SOURCE END
+OUTPUT 0: static preset: {'bilateral_d': 15, 'bilateral_sigma_color': 100, 'bilateral_sigma_space': 150, 'hist_match_alpha': 0.65, 'guided_radius': 12, 'guided_eps': 1300.5, 'clahe_clip': 1.0, 'clahe_tile': (16, 16), 'unsharp_strength': 0.05, 'poisson_margin': 20, 'gamma': 1.4}
+val 18 | train 170 | tune subset 40
+
+##### 1. LEAVE-ONE-OUT vs REAL SKETCHES (18 held-out CUFS pairs) #####
+/usr/local/lib/python3.12/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.12/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Downloading: "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" to /root/.cache/torch/hub/checkpoints/alexnet-owt-7be5be79.pth
+
+  0%|          | 0.00/233M [00:00<?, ?B/s]
+  6%|▋         | 14.8M/233M [00:00<00:01, 155MB/s]
+ 15%|█▍        | 34.8M/233M [00:00<00:01, 186MB/s]
+ 23%|██▎       | 54.5M/233M [00:00<00:00, 195MB/s]
+ 33%|███▎      | 76.8M/233M [00:00<00:00, 210MB/s]
+ 42%|████▏     | 96.9M/233M [00:00<00:00, 182MB/s]
+ 49%|████▉     | 115M/233M [00:00<00:00, 175MB/s] 
+ 58%|█████▊    | 136M/233M [00:00<00:00, 188MB/s]
+ 70%|██████▉   | 162M/233M [00:00<00:00, 214MB/s]
+ 81%|████████  | 188M/233M [00:00<00:00, 231MB/s]
+ 92%|█████████▏| 214M/233M [00:01<00:00, 243MB/s]
+100%|██████████| 233M/233M [00:01<00:00, 215MB/s]
+  done Full                             7s
+  done No PEP                           8s
+  done minus bilateral                  9s
+  done minus lab_hist_match            11s
+  done minus guided_filter             13s
+  done minus clahe                     15s
+  done minus unsharp                   18s
+  done minus poisson_blend             19s
+  done minus gamma                     21s
+effect = Full - without stage | SSIM/PSNR/EdgeSSIM: + = stage helps | MAE/LPIPS: - = stage helps
+stage          metric            full  without    effect                95% CI    p_holm  verdict
+bilateral      ssim            0.5843   0.5841   +0.0003     [-0.0014,+0.0019]  1.00e+00  no clear effect
+bilateral      psnr           14.4481  14.2772   +0.1709     [+0.0786,+0.2672]  4.48e-02  HELPS
+bilateral      mae            37.8383  39.4845   -1.6462     [-2.0796,-1.2428]  2.67e-04  HELPS
+bilateral      lpips           0.3189   0.3097   +0.0092     [+0.0068,+0.0117]  2.67e-04  HURTS
+bilateral      edgessim_gt     0.4265   0.4307   -0.0041     [-0.0073,-0.0010]  8.42e-02  no clear effect
+lab_hist_match ssim            0.5843   0.6245   -0.0401     [-0.0491,-0.0322]  2.67e-04  HURTS
+lab_hist_match psnr           14.4481  16.7812   -2.3330     [-3.2594,-1.4944]  5.72e-04  HURTS
+lab_hist_match mae            37.8383  21.4648  +16.3735   [+12.1185,+21.3014]  2.67e-04  HURTS
+lab_hist_match lpips           0.3189   0.2937   +0.0253     [+0.0162,+0.0351]  1.28e-03  HURTS
+lab_hist_match edgessim_gt     0.4265   0.4684   -0.0419     [-0.0586,-0.0247]  6.71e-03  HURTS
+guided_filter  ssim            0.5843   0.4971   +0.0872     [+0.0750,+0.0987]  2.67e-04  HELPS
+guided_filter  psnr           14.4481  13.8011   +0.6470     [+0.4613,+0.8612]  2.75e-04  HELPS
+guided_filter  mae            37.8383  38.1322   -0.2939     [-0.9760,+0.3747]  1.00e+00  no clear effect
+guided_filter  lpips           0.3189   0.3145   +0.0044     [-0.0117,+0.0210]  1.00e+00  no clear effect
+guided_filter  edgessim_gt     0.4265   0.3265   +0.1000     [+0.0833,+0.1169]  2.67e-04  HELPS
+clahe          ssim            0.5843   0.5681   +0.0162     [+0.0125,+0.0199]  2.67e-04  HELPS
+clahe          psnr           14.4481  12.0504   +2.3977     [+2.0525,+2.7319]  2.67e-04  HELPS
+clahe          mae            37.8383  55.5922  -17.7539   [-18.7341,-16.7683]  2.67e-04  HELPS
+clahe          lpips           0.3189   0.3733   -0.0544     [-0.0591,-0.0499]  2.67e-04  HELPS
+clahe          edgessim_gt     0.4265   0.4272   -0.0007     [-0.0118,+0.0110]  1.00e+00  no clear effect
+unsharp        ssim            0.5843   0.5852   -0.0009     [-0.0010,-0.0008]  2.67e-04  HURTS
+unsharp        psnr           14.4481  14.5002   -0.0521     [-0.0646,-0.0400]  2.67e-04  HURTS
+unsharp        mae            37.8383  37.5066   +0.3317     [+0.2497,+0.4148]  2.75e-04  HURTS
+unsharp        lpips           0.3189   0.3192   -0.0002     [-0.0004,-0.0000]  1.82e-01  no clear effect
+unsharp        edgessim_gt     0.4265   0.4262   +0.0003     [-0.0002,+0.0010]  1.00e+00  no clear effect
+poisson_blend  ssim            0.5843   0.5848   -0.0005     [-0.0007,-0.0003]  5.72e-04  HURTS
+poisson_blend  psnr           14.4481  14.5082   -0.0601     [-0.0745,-0.0459]  2.67e-04  HURTS
+poisson_blend  mae 
+CELL 15: type=code execution_count=None outputs=0 source_chars=6780
+SOURCE BEGIN
+# ===== NEW CELL B: full metric suite + CIs + significance =====
+scriptB = r'''
+from common import *
+import gc
+from PIL import Image
+
+fdir, ffhq = cfg["ffhq_dir"], cfg["ffhq_files"]
+ffhq_imgs = [load_rgb(os.path.join(fdir, f)) for f in ffhq]
+cufs_imgs = [load_rgb(os.path.join(cfg["cufs_photo_dir"], p)) for p, _ in cfg["val_pairs"]]
+gt18, r188 = load_refs()
+
+inception = ev.get_inception_model(device)
+f18  = ev.get_inception_features(gt18, inception, device)
+f188 = ev.get_inception_features(r188, inception, device)
+
+netG_A, _ = load_generators(cfg["ckpt_a"], device=device); netG_A.eval()
+E_f = [compute_edge_priors(p).unsqueeze(0) for p in ffhq_imgs]
+E_c = [compute_edge_priors(p).unsqueeze(0) for p in cufs_imgs]
+
+RES, PER = {}, {}
+
+def evaluate(name, fn):
+    t0 = time.time()
+    of = [to3(fn(p, i, E_f)) for i, p in enumerate(ffhq_imgs)]
+    oc = [to3(fn(p, i, E_c)) for i, p in enumerate(cufs_imgs)]
+    es = []
+    for o, p in zip(of, ffhq_imgs):
+        try: es.append(float(ev.edge_ssim_face_masked(o, p)))
+        except Exception: es.append(float("nan"))
+    gm = [gt_metrics(o, g) for o, g in zip(oc, gt18)]
+    feats = ev.get_inception_features(of, inception, device)
+    k18, k188 = fid_kid(f18, feats), fid_kid(f188, feats)
+    PER[name] = dict(edgessim_ffhq250=es, **{k: [m[k] for m in gm] for k in gm[0]})
+    RES[name] = dict(edgessim_ffhq250=boot(es),
+                     **{k + "_cufs18": boot(PER[name][k]) for k in gm[0]},
+                     fid_ref18=k18["fid"], kid_ref18=k18["kid"],
+                     fid_ref188=k188["fid"], kid_ref188=k188["kid"], kid_ref188_std=k188["kid_std"],
+                     n_nan_edgessim=int(np.isnan(es).sum()))
+    print(f"[done] {name:34s} {time.time()-t0:6.0f}s  EdgeSSIM={RES[name]['edgessim_ffhq250'][0]:.4f}")
+    del of, oc; gc.collect()
+
+# ---- 1. classical dodge-blend pencil sketch ----
+def run_classic(p, i, E):
+    g = cv2.cvtColor(cv2.resize(p, (256, 256)), cv2.COLOR_RGB2GRAY)
+    blur = cv2.GaussianBlur(255 - g, (21, 21), 0)
+    return cv2.divide(g, np.clip(255 - blur, 1, 255).astype(np.uint8), scale=256)
+evaluate("Classical pencil-sketch filter", run_classic)
+
+# ---- 2. Std. CycleGAN (your Cell 10 checkpoint) ----
+class ResBlock(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.ReflectionPad2d(1), nn.Conv2d(dim, dim, 3), nn.InstanceNorm2d(dim), nn.ReLU(True),
+            nn.ReflectionPad2d(1), nn.Conv2d(dim, dim, 3), nn.InstanceNorm2d(dim))
+    def forward(self, x): return x + self.block(x)
+class ResnetGenerator(nn.Module):
+    def __init__(self, n_blocks=9):
+        super().__init__()
+        layers = [nn.ReflectionPad2d(3), nn.Conv2d(3, 64, 7), nn.InstanceNorm2d(64), nn.ReLU(True)]
+        c = 64
+        for _ in range(2):
+            layers += [nn.Conv2d(c, c*2, 3, stride=2, padding=1), nn.InstanceNorm2d(c*2), nn.ReLU(True)]; c *= 2
+        layers += [ResBlock(c) for _ in range(n_blocks)]
+        for _ in range(2):
+            layers += [nn.ConvTranspose2d(c, c//2, 3, stride=2, padding=1, output_padding=1),
+                       nn.InstanceNorm2d(c//2), nn.ReLU(True)]; c //= 2
+        layers += [nn.ReflectionPad2d(3), nn.Conv2d(c, 3, 7), nn.Tanh()]
+        self.model = nn.Sequential(*layers)
+    def forward(self, x): return self.model(x)
+
+G = ResnetGenerator().to(device)
+G.load_state_dict(torch.load(cfg["cg_path"], map_location=device)); G.eval()
+@torch.no_grad()
+def run_cg(p, i, E):
+    t = torch.from_numpy(cv2.resize(p, (256, 256))).permute(2, 0, 1).float() / 127.5 - 1.0
+    return to_uint8(G(t.unsqueeze(0).to(device)))
+evaluate("Std. CycleGAN (self-run)", run_cg)
+del G; gc.collect(); torch.cuda.empty_cache()
+
+# ---- 3. EPI variants ----
+@torch.no_grad()
+def raw_epi(p, e): return to_uint8(netG_A(to_tensor(p, device), e.to(device)))
+evaluate("EPI generator only (raw)", lambda p, i, E: raw_epi(p, E[i]))
+evaluate("EPI raw, edge priors ZEROED (test-time)", lambda p, i, E: raw_epi(p, torch.zeros_like(E[i])))
+evaluate("EPI raw, edge priors SHUFFLED (test-time)", lambda p, i, E: raw_epi(p, E[(i + 1) % len(E)]))
+evaluate("EPI full pipeline (proposed)", lambda p, i, E: photo_to_sketch(p, netG_A, device, mode="static")[1])
+del netG_A; gc.collect(); torch.cuda.empty_cache()
+
+# ---- 4. ControlNet + SD1.5 (fine-tuned checkpoint), same seed/order as your Cell 8 ----
+from diffusers import ControlNetModel, StableDiffusionControlNetPipeline, UniPCMultistepScheduler
+MODEL_ID = "runwayml/stable-diffusion-v1-5"
+cn = ControlNetModel.from_pretrained(cfg["cn_dir"] + "/checkpoint-final", torch_dtype=torch.float16).to(device)
+# FIX: skip the safety checker (incompatible with installed transformers, and unused)
+pipe = StableDiffusionControlNetPipeline.from_pretrained(
+    MODEL_ID, controlnet=cn, torch_dtype=torch.float16,
+    safety_checker=None, requires_safety_checker=False).to(device)
+pipe.scheduler = UniPCMultistepScheduler.from_config(pipe.scheduler.config)
+pipe.safety_checker = None; pipe.requires_safety_checker = False
+gen = torch.Generator(device=device).manual_seed(42)
+def make_canny(img, lo=100, hi=200):
+    g = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
+    return np.stack([cv2.Canny(g, lo, hi)] * 3, -1)
+def run_cn(p, i, E):
+    cond = Image.fromarray(make_canny(p)).resize((256, 256), Image.BILINEAR)
+    return np.array(pipe("pencil sketch portrait, black and white line art", image=cond,
+                         num_inference_steps=20, height=256, width=256, generator=gen).images[0])
+evaluate("ControlNet + SD1.5 (fine-tuned)", run_cn)
+
+# ---- 5. significance: EPI full vs every other row ----
+ref = "EPI full pipeline (proposed)"
+SIG = {}
+for name in PER:
+    if name == ref: continue
+    SIG[name] = {k: paired_stats(PER[ref][k], PER[name][k]) for k in PER[ref]}
+
+# ---- 6. print + save ----
+print("\n" + "=" * 150)
+print(f"{'Model':44s}{'EdgeSSIM(250) [95% CI]':30s}{'SSIM_gt':9s}{'PSNR_gt':9s}{'LPIPS_gt':10s}{'FID(18)':9s}{'FID(188)':10s}{'KID(188)':9s}")
+for n, r in RES.items():
+    e = r["edgessim_ffhq250"]
+    print(f"{n:44s}{e[0]:.4f} [{e[1]:.4f},{e[2]:.4f}]   {r['ssim_cufs18'][0]:<9.4f}{r['psnr_cufs18'][0]:<9.2f}"
+          f"{r['lpips_cufs18'][0]:<10.4f}{r['fid_ref18']:<9.1f}{r['fid_ref188']:<10.1f}{r['kid_ref188']:<9.4f}")
+print("\nPaired tests, EPI full minus other (p = Wilcoxon):")
+for n, s in SIG.items():
+    for k in ("edgessim_ffhq250", "ssim", "lpips", "psnr"):
+        d = s[k]; print(f"  vs {n:42s}{k:18s} diff={d['mean_diff']:+.4f} [{d['ci_lo']:+.4f},{d['ci_hi']:+.4f}]  p={d['p_wilcoxon']:.2e}  n={d['n']}")
+json.dump(dict(results=RES, per_image=PER, significance=SIG), open("/kaggle/working/results_main_comparison.json", "w"), indent=2)
+print("saved /kaggle/working/results_main_comparison.json")
+'''
+run_script(scriptB, "run_main_comparison")
+SOURCE END
+CELL 16: type=code execution_count=None outputs=0 source_chars=4015
+CELL 17: type=code execution_count=None outputs=0 source_chars=4060
+CELL 18: type=code execution_count=None outputs=0 source_chars=2616
+CELL 19: type=code execution_count=None outputs=0 source_chars=1132
+CELL 20: type=code execution_count=None outputs=0 source_chars=874
+CELL 21: type=code execution_count=None outputs=0 source_chars=4131
+CELL 22: type=code execution_count=None outputs=0 source_chars=6679
+CELL 23: type=code execution_count=None outputs=0 source_chars=1198
+CELL 24: type=code execution_count=None outputs=0 source_chars=4336
+CELL 25: type=code execution_count=None outputs=0 source_chars=6497
+CELL 26: type=code execution_count=None outputs=0 source_chars=565
+CELL 27: type=code execution_count=None outputs=0 source_chars=26615
+CELL 28: type=code execution_count=None outputs=0 source_chars=1233
+CELL 29: type=code execution_count=None outputs=0 source_chars=243
+CELL 30: type=code execution_count=6 outputs=1 source_chars=13089
+CELL 31: type=code execution_count=7 outputs=1 source_chars=5217
+CELL 32: type=code execution_count=None outputs=0 source_chars=706
+CELL 33: type=code execution_count=None outputs=0 source_chars=908
+CELL 34: type=code execution_count=None outputs=0 source_chars=333
+CELL 35: type=code execution_count=None outputs=0 source_chars=170
+CELL 36: type=code execution_count=None outputs=0 source_chars=117
+CELL 37: type=code execution_count=None outputs=0 source_chars=76

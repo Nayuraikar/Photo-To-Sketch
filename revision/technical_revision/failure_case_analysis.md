@@ -1,0 +1,5 @@
+# Failure-case analysis and visual catalogue
+
+The existing catalogue is at `revision/visuals/visual_results_index.md`. It contains systematic examples selected from CUFS paired metrics: best ground-truth SSIM (0030), median (0079), largest PEP gain (0178), largest PEP drop (0072), high source metric/low ground-truth metric (0100), and worst ground-truth SSIM (0100). The source catalogue images and comparison grid are copied to `figures/`. These are metric-ranked examples, not a blinded human study.
+
+Examples expose disagreement between source edge preservation and paired-sketch similarity, as well as poor/smoothing/over-enhancement cases. Repository visual artifacts do not provide a complete matched per-image panel containing a genuine Standard CycleGAN output, raw EPI, full PEP and paired sketch for each selected ID. Thus comparative visual adequacy is partial. `visual_results_catalogue.csv` records available artifact, selection rationale and missing panel evidence. Captions should state input/reference provenance and not call a generated output ground truth.

@@ -1,0 +1,7 @@
+artifact,sample_or_protocol,selection_basis,panel_completeness
+0030_best_ground_truth_ssim.png,CUFS metric-ranked visual artifact,metric-ranked representative,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
+0079_median_ground_truth_ssim.png,CUFS metric-ranked visual artifact,metric-ranked representative,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
+0178_largest_pep_gain.png,CUFS metric-ranked visual artifact,metric-ranked representative,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
+0072_largest_pep_drop.png,CUFS metric-ranked visual artifact,metric-ranked failure case,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
+0100_source_metric_high_gt_metric_low.png,CUFS metric-ranked visual artifact,metric-ranked failure case,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
+0100_worst_ground_truth_ssim.png,CUFS metric-ranked visual artifact,metric-ranked failure case,full matched Standard CycleGAN/raw EPI/PEP/reference panel not established
