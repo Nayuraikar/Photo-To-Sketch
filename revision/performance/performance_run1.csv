@@ -1,0 +1,3 @@
+pipeline,mean_latency_ms,median_latency_ms,std_latency_ms,fps,input_resolution,warmup_iterations,timed_iterations,device,hardware,status
+generator-only G_A,198.05151247999999,196.88843750000063,7.316707437335559,5.049191432461209,256x256,5,50,cpu,macOS-27.0-arm64-arm-64bit; arm64,new repeated timing; excludes file I/O
+full photo-to-sketch PEP,219.6259182999998,219.4396664999996,1.0199884211663581,4.553196670686389,256x256,5,50,cpu,macOS-27.0-arm64-arm-64bit; arm64,new repeated timing; excludes file I/O

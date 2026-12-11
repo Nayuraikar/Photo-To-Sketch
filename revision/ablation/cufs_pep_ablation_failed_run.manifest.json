@@ -1,0 +1,1376 @@
+{
+  "experiment_id": "cufs_pep_ablation_20261211T061248Z",
+  "date_utc": "2026-12-11T06:12:48.955983+00:00",
+  "seed": 42,
+  "device": "cpu",
+  "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "torch": "2.4.1",
+  "opencv": "5.1.0",
+  "checkpoint": "checkpoints/best_modelA.pt",
+  "checkpoint_sha256": "fcf43034a39b0fd43fc56431df8d176b8467c28fc7cc74ea07636a50b64812aa",
+  "paired_sample_count": 188,
+  "sample_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+  ],
+  "preprocessing": "RGB decode; cubic resize to 256x256 through src.inference.load_rgb",
+  "edge_metrics": "Canny 100/200 maps; Sobel magnitude normalized per image to [0,1]",
+  "configs_skip_stages": {
+    "raw_generator": [
+      "bilateral",
+      "clahe",
+      "gamma",
+      "guided_filter",
+      "lab_hist_match",
+      "poisson_blend",
+      "unsharp"
+    ],
+    "full_pep": [],
+    "no_guided_filter": [
+      "guided_filter"
+    ],
+    "no_lab_hist_match": [
+      "lab_hist_match"
+    ],
+    "no_guided_or_lab_match": [
+      "guided_filter",
+      "lab_hist_match"
+    ],
+    "leave_out_bilateral": [
+      "bilateral"
+    ],
+    "leave_out_clahe": [
+      "clahe"
+    ],
+    "leave_out_unsharp": [
+      "unsharp"
+    ],
+    "leave_out_poisson": [
+      "poisson_blend"
+    ],
+    "leave_out_gamma": [
+      "gamma"
+    ]
+  },
+  "failures": [
+    {
+      "image_id": 0,
+      "photo": "cufs_photo_0000.jpg",
+      "sketch": "cufs_sketch_0000.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 1,
+      "photo": "cufs_photo_0001.jpg",
+      "sketch": "cufs_sketch_0001.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 2,
+      "photo": "cufs_photo_0002.jpg",
+      "sketch": "cufs_sketch_0002.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 3,
+      "photo": "cufs_photo_0003.jpg",
+      "sketch": "cufs_sketch_0003.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 4,
+      "photo": "cufs_photo_0004.jpg",
+      "sketch": "cufs_sketch_0004.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 5,
+      "photo": "cufs_photo_0005.jpg",
+      "sketch": "cufs_sketch_0005.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 6,
+      "photo": "cufs_photo_0006.jpg",
+      "sketch": "cufs_sketch_0006.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 7,
+      "photo": "cufs_photo_0007.jpg",
+      "sketch": "cufs_sketch_0007.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 8,
+      "photo": "cufs_photo_0008.jpg",
+      "sketch": "cufs_sketch_0008.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 9,
+      "photo": "cufs_photo_0009.jpg",
+      "sketch": "cufs_sketch_0009.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 10,
+      "photo": "cufs_photo_0010.jpg",
+      "sketch": "cufs_sketch_0010.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 11,
+      "photo": "cufs_photo_0011.jpg",
+      "sketch": "cufs_sketch_0011.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 12,
+      "photo": "cufs_photo_0012.jpg",
+      "sketch": "cufs_sketch_0012.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 13,
+      "photo": "cufs_photo_0013.jpg",
+      "sketch": "cufs_sketch_0013.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 14,
+      "photo": "cufs_photo_0014.jpg",
+      "sketch": "cufs_sketch_0014.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 15,
+      "photo": "cufs_photo_0015.jpg",
+      "sketch": "cufs_sketch_0015.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 16,
+      "photo": "cufs_photo_0016.jpg",
+      "sketch": "cufs_sketch_0016.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 17,
+      "photo": "cufs_photo_0017.jpg",
+      "sketch": "cufs_sketch_0017.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 18,
+      "photo": "cufs_photo_0018.jpg",
+      "sketch": "cufs_sketch_0018.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 19,
+      "photo": "cufs_photo_0019.jpg",
+      "sketch": "cufs_sketch_0019.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 20,
+      "photo": "cufs_photo_0020.jpg",
+      "sketch": "cufs_sketch_0020.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 21,
+      "photo": "cufs_photo_0021.jpg",
+      "sketch": "cufs_sketch_0021.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 22,
+      "photo": "cufs_photo_0022.jpg",
+      "sketch": "cufs_sketch_0022.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 23,
+      "photo": "cufs_photo_0023.jpg",
+      "sketch": "cufs_sketch_0023.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 24,
+      "photo": "cufs_photo_0024.jpg",
+      "sketch": "cufs_sketch_0024.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 25,
+      "photo": "cufs_photo_0025.jpg",
+      "sketch": "cufs_sketch_0025.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 26,
+      "photo": "cufs_photo_0026.jpg",
+      "sketch": "cufs_sketch_0026.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 27,
+      "photo": "cufs_photo_0027.jpg",
+      "sketch": "cufs_sketch_0027.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 28,
+      "photo": "cufs_photo_0028.jpg",
+      "sketch": "cufs_sketch_0028.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 29,
+      "photo": "cufs_photo_0029.jpg",
+      "sketch": "cufs_sketch_0029.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 30,
+      "photo": "cufs_photo_0030.jpg",
+      "sketch": "cufs_sketch_0030.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 31,
+      "photo": "cufs_photo_0031.jpg",
+      "sketch": "cufs_sketch_0031.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 32,
+      "photo": "cufs_photo_0032.jpg",
+      "sketch": "cufs_sketch_0032.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 33,
+      "photo": "cufs_photo_0033.jpg",
+      "sketch": "cufs_sketch_0033.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 34,
+      "photo": "cufs_photo_0034.jpg",
+      "sketch": "cufs_sketch_0034.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 35,
+      "photo": "cufs_photo_0035.jpg",
+      "sketch": "cufs_sketch_0035.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 36,
+      "photo": "cufs_photo_0036.jpg",
+      "sketch": "cufs_sketch_0036.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 37,
+      "photo": "cufs_photo_0037.jpg",
+      "sketch": "cufs_sketch_0037.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 38,
+      "photo": "cufs_photo_0038.jpg",
+      "sketch": "cufs_sketch_0038.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 39,
+      "photo": "cufs_photo_0039.jpg",
+      "sketch": "cufs_sketch_0039.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 40,
+      "photo": "cufs_photo_0040.jpg",
+      "sketch": "cufs_sketch_0040.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 41,
+      "photo": "cufs_photo_0041.jpg",
+      "sketch": "cufs_sketch_0041.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 42,
+      "photo": "cufs_photo_0042.jpg",
+      "sketch": "cufs_sketch_0042.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 43,
+      "photo": "cufs_photo_0043.jpg",
+      "sketch": "cufs_sketch_0043.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 44,
+      "photo": "cufs_photo_0044.jpg",
+      "sketch": "cufs_sketch_0044.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 45,
+      "photo": "cufs_photo_0045.jpg",
+      "sketch": "cufs_sketch_0045.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 46,
+      "photo": "cufs_photo_0046.jpg",
+      "sketch": "cufs_sketch_0046.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 47,
+      "photo": "cufs_photo_0047.jpg",
+      "sketch": "cufs_sketch_0047.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 48,
+      "photo": "cufs_photo_0048.jpg",
+      "sketch": "cufs_sketch_0048.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 49,
+      "photo": "cufs_photo_0049.jpg",
+      "sketch": "cufs_sketch_0049.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 50,
+      "photo": "cufs_photo_0050.jpg",
+      "sketch": "cufs_sketch_0050.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 51,
+      "photo": "cufs_photo_0051.jpg",
+      "sketch": "cufs_sketch_0051.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 52,
+      "photo": "cufs_photo_0052.jpg",
+      "sketch": "cufs_sketch_0052.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 53,
+      "photo": "cufs_photo_0053.jpg",
+      "sketch": "cufs_sketch_0053.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 54,
+      "photo": "cufs_photo_0054.jpg",
+      "sketch": "cufs_sketch_0054.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 55,
+      "photo": "cufs_photo_0055.jpg",
+      "sketch": "cufs_sketch_0055.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 56,
+      "photo": "cufs_photo_0056.jpg",
+      "sketch": "cufs_sketch_0056.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 57,
+      "photo": "cufs_photo_0057.jpg",
+      "sketch": "cufs_sketch_0057.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 58,
+      "photo": "cufs_photo_0058.jpg",
+      "sketch": "cufs_sketch_0058.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 59,
+      "photo": "cufs_photo_0059.jpg",
+      "sketch": "cufs_sketch_0059.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 60,
+      "photo": "cufs_photo_0060.jpg",
+      "sketch": "cufs_sketch_0060.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 61,
+      "photo": "cufs_photo_0061.jpg",
+      "sketch": "cufs_sketch_0061.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 62,
+      "photo": "cufs_photo_0062.jpg",
+      "sketch": "cufs_sketch_0062.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 63,
+      "photo": "cufs_photo_0063.jpg",
+      "sketch": "cufs_sketch_0063.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 64,
+      "photo": "cufs_photo_0064.jpg",
+      "sketch": "cufs_sketch_0064.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 65,
+      "photo": "cufs_photo_0065.jpg",
+      "sketch": "cufs_sketch_0065.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 66,
+      "photo": "cufs_photo_0066.jpg",
+      "sketch": "cufs_sketch_0066.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 67,
+      "photo": "cufs_photo_0067.jpg",
+      "sketch": "cufs_sketch_0067.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 68,
+      "photo": "cufs_photo_0068.jpg",
+      "sketch": "cufs_sketch_0068.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 69,
+      "photo": "cufs_photo_0069.jpg",
+      "sketch": "cufs_sketch_0069.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 70,
+      "photo": "cufs_photo_0070.jpg",
+      "sketch": "cufs_sketch_0070.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 71,
+      "photo": "cufs_photo_0071.jpg",
+      "sketch": "cufs_sketch_0071.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 72,
+      "photo": "cufs_photo_0072.jpg",
+      "sketch": "cufs_sketch_0072.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 73,
+      "photo": "cufs_photo_0073.jpg",
+      "sketch": "cufs_sketch_0073.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 74,
+      "photo": "cufs_photo_0074.jpg",
+      "sketch": "cufs_sketch_0074.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 75,
+      "photo": "cufs_photo_0075.jpg",
+      "sketch": "cufs_sketch_0075.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 76,
+      "photo": "cufs_photo_0076.jpg",
+      "sketch": "cufs_sketch_0076.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 77,
+      "photo": "cufs_photo_0077.jpg",
+      "sketch": "cufs_sketch_0077.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 78,
+      "photo": "cufs_photo_0078.jpg",
+      "sketch": "cufs_sketch_0078.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 79,
+      "photo": "cufs_photo_0079.jpg",
+      "sketch": "cufs_sketch_0079.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 80,
+      "photo": "cufs_photo_0080.jpg",
+      "sketch": "cufs_sketch_0080.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 81,
+      "photo": "cufs_photo_0081.jpg",
+      "sketch": "cufs_sketch_0081.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 82,
+      "photo": "cufs_photo_0082.jpg",
+      "sketch": "cufs_sketch_0082.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 83,
+      "photo": "cufs_photo_0083.jpg",
+      "sketch": "cufs_sketch_0083.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 84,
+      "photo": "cufs_photo_0084.jpg",
+      "sketch": "cufs_sketch_0084.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 85,
+      "photo": "cufs_photo_0085.jpg",
+      "sketch": "cufs_sketch_0085.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 86,
+      "photo": "cufs_photo_0086.jpg",
+      "sketch": "cufs_sketch_0086.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 87,
+      "photo": "cufs_photo_0087.jpg",
+      "sketch": "cufs_sketch_0087.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 88,
+      "photo": "cufs_photo_0088.jpg",
+      "sketch": "cufs_sketch_0088.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 89,
+      "photo": "cufs_photo_0089.jpg",
+      "sketch": "cufs_sketch_0089.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 90,
+      "photo": "cufs_photo_0090.jpg",
+      "sketch": "cufs_sketch_0090.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 91,
+      "photo": "cufs_photo_0091.jpg",
+      "sketch": "cufs_sketch_0091.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 92,
+      "photo": "cufs_photo_0092.jpg",
+      "sketch": "cufs_sketch_0092.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 93,
+      "photo": "cufs_photo_0093.jpg",
+      "sketch": "cufs_sketch_0093.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 94,
+      "photo": "cufs_photo_0094.jpg",
+      "sketch": "cufs_sketch_0094.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 95,
+      "photo": "cufs_photo_0095.jpg",
+      "sketch": "cufs_sketch_0095.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 96,
+      "photo": "cufs_photo_0096.jpg",
+      "sketch": "cufs_sketch_0096.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 97,
+      "photo": "cufs_photo_0097.jpg",
+      "sketch": "cufs_sketch_0097.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 98,
+      "photo": "cufs_photo_0098.jpg",
+      "sketch": "cufs_sketch_0098.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 99,
+      "photo": "cufs_photo_0099.jpg",
+      "sketch": "cufs_sketch_0099.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 100,
+      "photo": "cufs_photo_0100.jpg",
+      "sketch": "cufs_sketch_0100.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 101,
+      "photo": "cufs_photo_0101.jpg",
+      "sketch": "cufs_sketch_0101.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 102,
+      "photo": "cufs_photo_0102.jpg",
+      "sketch": "cufs_sketch_0102.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 103,
+      "photo": "cufs_photo_0103.jpg",
+      "sketch": "cufs_sketch_0103.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 104,
+      "photo": "cufs_photo_0104.jpg",
+      "sketch": "cufs_sketch_0104.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 105,
+      "photo": "cufs_photo_0105.jpg",
+      "sketch": "cufs_sketch_0105.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 106,
+      "photo": "cufs_photo_0106.jpg",
+      "sketch": "cufs_sketch_0106.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 107,
+      "photo": "cufs_photo_0107.jpg",
+      "sketch": "cufs_sketch_0107.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 108,
+      "photo": "cufs_photo_0108.jpg",
+      "sketch": "cufs_sketch_0108.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 109,
+      "photo": "cufs_photo_0109.jpg",
+      "sketch": "cufs_sketch_0109.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 110,
+      "photo": "cufs_photo_0110.jpg",
+      "sketch": "cufs_sketch_0110.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 111,
+      "photo": "cufs_photo_0111.jpg",
+      "sketch": "cufs_sketch_0111.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 112,
+      "photo": "cufs_photo_0112.jpg",
+      "sketch": "cufs_sketch_0112.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 113,
+      "photo": "cufs_photo_0113.jpg",
+      "sketch": "cufs_sketch_0113.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 114,
+      "photo": "cufs_photo_0114.jpg",
+      "sketch": "cufs_sketch_0114.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 115,
+      "photo": "cufs_photo_0115.jpg",
+      "sketch": "cufs_sketch_0115.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 116,
+      "photo": "cufs_photo_0116.jpg",
+      "sketch": "cufs_sketch_0116.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 117,
+      "photo": "cufs_photo_0117.jpg",
+      "sketch": "cufs_sketch_0117.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 118,
+      "photo": "cufs_photo_0118.jpg",
+      "sketch": "cufs_sketch_0118.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 119,
+      "photo": "cufs_photo_0119.jpg",
+      "sketch": "cufs_sketch_0119.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 120,
+      "photo": "cufs_photo_0120.jpg",
+      "sketch": "cufs_sketch_0120.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 121,
+      "photo": "cufs_photo_0121.jpg",
+      "sketch": "cufs_sketch_0121.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 122,
+      "photo": "cufs_photo_0122.jpg",
+      "sketch": "cufs_sketch_0122.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 123,
+      "photo": "cufs_photo_0123.jpg",
+      "sketch": "cufs_sketch_0123.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 124,
+      "photo": "cufs_photo_0124.jpg",
+      "sketch": "cufs_sketch_0124.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 125,
+      "photo": "cufs_photo_0125.jpg",
+      "sketch": "cufs_sketch_0125.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 126,
+      "photo": "cufs_photo_0126.jpg",
+      "sketch": "cufs_sketch_0126.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 127,
+      "photo": "cufs_photo_0127.jpg",
+      "sketch": "cufs_sketch_0127.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 128,
+      "photo": "cufs_photo_0128.jpg",
+      "sketch": "cufs_sketch_0128.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 129,
+      "photo": "cufs_photo_0129.jpg",
+      "sketch": "cufs_sketch_0129.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 130,
+      "photo": "cufs_photo_0130.jpg",
+      "sketch": "cufs_sketch_0130.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 131,
+      "photo": "cufs_photo_0131.jpg",
+      "sketch": "cufs_sketch_0131.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 132,
+      "photo": "cufs_photo_0132.jpg",
+      "sketch": "cufs_sketch_0132.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 133,
+      "photo": "cufs_photo_0133.jpg",
+      "sketch": "cufs_sketch_0133.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 134,
+      "photo": "cufs_photo_0134.jpg",
+      "sketch": "cufs_sketch_0134.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 135,
+      "photo": "cufs_photo_0135.jpg",
+      "sketch": "cufs_sketch_0135.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 136,
+      "photo": "cufs_photo_0136.jpg",
+      "sketch": "cufs_sketch_0136.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 137,
+      "photo": "cufs_photo_0137.jpg",
+      "sketch": "cufs_sketch_0137.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 138,
+      "photo": "cufs_photo_0138.jpg",
+      "sketch": "cufs_sketch_0138.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 139,
+      "photo": "cufs_photo_0139.jpg",
+      "sketch": "cufs_sketch_0139.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 140,
+      "photo": "cufs_photo_0140.jpg",
+      "sketch": "cufs_sketch_0140.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 141,
+      "photo": "cufs_photo_0141.jpg",
+      "sketch": "cufs_sketch_0141.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 142,
+      "photo": "cufs_photo_0142.jpg",
+      "sketch": "cufs_sketch_0142.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 143,
+      "photo": "cufs_photo_0143.jpg",
+      "sketch": "cufs_sketch_0143.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 144,
+      "photo": "cufs_photo_0144.jpg",
+      "sketch": "cufs_sketch_0144.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 145,
+      "photo": "cufs_photo_0145.jpg",
+      "sketch": "cufs_sketch_0145.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 146,
+      "photo": "cufs_photo_0146.jpg",
+      "sketch": "cufs_sketch_0146.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 147,
+      "photo": "cufs_photo_0147.jpg",
+      "sketch": "cufs_sketch_0147.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 148,
+      "photo": "cufs_photo_0148.jpg",
+      "sketch": "cufs_sketch_0148.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 149,
+      "photo": "cufs_photo_0149.jpg",
+      "sketch": "cufs_sketch_0149.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 150,
+      "photo": "cufs_photo_0150.jpg",
+      "sketch": "cufs_sketch_0150.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 151,
+      "photo": "cufs_photo_0151.jpg",
+      "sketch": "cufs_sketch_0151.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 152,
+      "photo": "cufs_photo_0152.jpg",
+      "sketch": "cufs_sketch_0152.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 153,
+      "photo": "cufs_photo_0153.jpg",
+      "sketch": "cufs_sketch_0153.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 154,
+      "photo": "cufs_photo_0154.jpg",
+      "sketch": "cufs_sketch_0154.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 155,
+      "photo": "cufs_photo_0155.jpg",
+      "sketch": "cufs_sketch_0155.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 156,
+      "photo": "cufs_photo_0156.jpg",
+      "sketch": "cufs_sketch_0156.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 157,
+      "photo": "cufs_photo_0157.jpg",
+      "sketch": "cufs_sketch_0157.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 158,
+      "photo": "cufs_photo_0158.jpg",
+      "sketch": "cufs_sketch_0158.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 159,
+      "photo": "cufs_photo_0159.jpg",
+      "sketch": "cufs_sketch_0159.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 160,
+      "photo": "cufs_photo_0160.jpg",
+      "sketch": "cufs_sketch_0160.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 161,
+      "photo": "cufs_photo_0161.jpg",
+      "sketch": "cufs_sketch_0161.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 162,
+      "photo": "cufs_photo_0162.jpg",
+      "sketch": "cufs_sketch_0162.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 163,
+      "photo": "cufs_photo_0163.jpg",
+      "sketch": "cufs_sketch_0163.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 164,
+      "photo": "cufs_photo_0164.jpg",
+      "sketch": "cufs_sketch_0164.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 165,
+      "photo": "cufs_photo_0165.jpg",
+      "sketch": "cufs_sketch_0165.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 166,
+      "photo": "cufs_photo_0166.jpg",
+      "sketch": "cufs_sketch_0166.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 167,
+      "photo": "cufs_photo_0167.jpg",
+      "sketch": "cufs_sketch_0167.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 168,
+      "photo": "cufs_photo_0168.jpg",
+      "sketch": "cufs_sketch_0168.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 169,
+      "photo": "cufs_photo_0169.jpg",
+      "sketch": "cufs_sketch_0169.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 170,
+      "photo": "cufs_photo_0170.jpg",
+      "sketch": "cufs_sketch_0170.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 171,
+      "photo": "cufs_photo_0171.jpg",
+      "sketch": "cufs_sketch_0171.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 172,
+      "photo": "cufs_photo_0172.jpg",
+      "sketch": "cufs_sketch_0172.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 173,
+      "photo": "cufs_photo_0173.jpg",
+      "sketch": "cufs_sketch_0173.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 174,
+      "photo": "cufs_photo_0174.jpg",
+      "sketch": "cufs_sketch_0174.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 175,
+      "photo": "cufs_photo_0175.jpg",
+      "sketch": "cufs_sketch_0175.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 176,
+      "photo": "cufs_photo_0176.jpg",
+      "sketch": "cufs_sketch_0176.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 177,
+      "photo": "cufs_photo_0177.jpg",
+      "sketch": "cufs_sketch_0177.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 178,
+      "photo": "cufs_photo_0178.jpg",
+      "sketch": "cufs_sketch_0178.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 179,
+      "photo": "cufs_photo_0179.jpg",
+      "sketch": "cufs_sketch_0179.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 180,
+      "photo": "cufs_photo_0180.jpg",
+      "sketch": "cufs_sketch_0180.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 181,
+      "photo": "cufs_photo_0181.jpg",
+      "sketch": "cufs_sketch_0181.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 182,
+      "photo": "cufs_photo_0182.jpg",
+      "sketch": "cufs_sketch_0182.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 183,
+      "photo": "cufs_photo_0183.jpg",
+      "sketch": "cufs_sketch_0183.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 184,
+      "photo": "cufs_photo_0184.jpg",
+      "sketch": "cufs_sketch_0184.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 185,
+      "photo": "cufs_photo_0185.jpg",
+      "sketch": "cufs_sketch_0185.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 186,
+      "photo": "cufs_photo_0186.jpg",
+      "sketch": "cufs_sketch_0186.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    },
+    {
+      "image_id": 187,
+      "photo": "cufs_photo_0187.jpg",
+      "sketch": "cufs_sketch_0187.jpg",
+      "error": "ValueError(\"dict contains fields not in fieldnames: 'mae_ground_truth', 'sobel_magnitude_ssim_source', 'ssim_source', 'canny_ssim_source', 'sobel_magnitude_ssim_ground_truth', 'ssim_ground_truth', 'mae_source', 'psnr_ground_truth', 'canny_ssim_ground_truth', 'psnr_source'\")"
+    }
+  ],
+  "output_csv": "revision/ablation/cufs_pep_ablation_results.csv",
+  "image_output_dir": "revision/ablation/cufs_outputs",
+  "lpips": "not run: pretrained LPIPS weights/model not configured",
+  "landmark_identity": "not run: MediaPipe/InsightFace assets unavailable"
+}

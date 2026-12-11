@@ -1,0 +1,16 @@
+configuration,metric,value,metric_std,n_real,n_generated,reference,feature_extractor,status
+raw_generator,FID,56.66968660770482,,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; small-set uncertainty remains
+raw_generator,KID,0.030312370508909225,0.0024163215421140194,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 100",new calculation; subset estimate
+raw_generator,FID,105.2221188140713,,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; highly unstable at n=18
+raw_generator,KID,0.03373774141073227,1.399202318452808e-07,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 18",new calculation; subset estimate at n=18
+full_pep,FID,156.1353874627536,,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; small-set uncertainty remains
+full_pep,KID,0.17661423981189728,0.006128929555416107,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 100",new calculation; subset estimate
+full_pep,FID,191.25459658124248,,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; highly unstable at n=18
+full_pep,KID,0.1784571260213852,1.654230175063276e-07,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 18",new calculation; subset estimate at n=18
+no_guided_or_lab_match,FID,112.92700489411116,,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; small-set uncertainty remains
+no_guided_or_lab_match,KID,0.11278503388166428,0.003682962851598859,188,188,"paired CUFS real sketches, 188 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 100",new calculation; subset estimate
+no_guided_or_lab_match,FID,146.36620521893673,,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, torchvision weights, 299x299 ImageNet normalization",new calculation; highly unstable at n=18
+no_guided_or_lab_match,KID,0.10026872903108597,2.4859943437149923e-07,18,18,"seed-42 matched CUFS subset, 18 IDs","ImageNet Inception V3, polynomial kernel, 50 subsets of 18",new calculation; subset estimate at n=18
+raw_generator,LPIPS-Alex,0.19126641108317577,0.04233700170727247,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation
+full_pep,LPIPS-Alex,0.3094841442368132,0.046909320780812475,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation
+no_guided_or_lab_match,LPIPS-Alex,0.23376458455273447,0.03756770260647937,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation

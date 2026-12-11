@@ -1,0 +1,4 @@
+configuration,metric,value,metric_std,n_real,n_generated,reference,feature_extractor,status
+raw_generator,LPIPS-Alex,0.19126641108317577,0.04233700170727247,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation
+full_pep,LPIPS-Alex,0.3094841442368132,0.046909320780812475,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation
+no_guided_or_lab_match,LPIPS-Alex,0.23376458455273447,0.03756770260647937,188,188,paired CUFS real sketches,"LPIPS 0.1 AlexNet, pretrained",new paired calculation

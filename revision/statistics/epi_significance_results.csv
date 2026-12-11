@@ -1,0 +1,2 @@
+comparison,n_EPI_per_image_available,paired_n,mean_difference,median_difference,paired_wilcoxon_p,paired_permutation_p,bootstrap_95ci_low,bootstrap_95ci_high,effect_size,multiplicity_adjustment,status
+EPI raw vs standard CycleGAN,250,NA,,,,,,,,,Not estimable: matching per-image standard CycleGAN values unavailable

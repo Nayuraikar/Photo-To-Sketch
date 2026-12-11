@@ -1,0 +1,24 @@
+Metric,Original reported value,Reproduced value,Absolute difference,Relative difference,Dataset,Number of samples,Reproduction status
+Raw photo-reference central-crop Canny EdgeSSIM,0.5088180111388705,0.5088243591926972,6.3480538267102204e-06,1.2476079241970193e-05,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Full PEP photo-reference central-crop Canny EdgeSSIM,0.7911382900305333,0.791241210905384,0.00010292087485075374,0.00013009214210423515,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Raw photo-reference Canny EdgeSSIM,0.5307842235020199,0.530788228337419,4.004835399085138e-06,7.545128927649632e-06,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Full PEP photo-reference Canny EdgeSSIM,0.7972401712090668,0.7972890695917468,4.889838268007374e-05,6.133456948853461e-05,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Cycle SSIM with raw input and denoising disabled,0.8620393977558087,0.8620394591688447,6.141303598994341e-08,7.124156523451609e-08,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Cycle PSNR with raw input and denoising disabled,27.00098772376348,27.00110193802036,0.0001142142568788529,4.230002918683352e-06,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+Cycle MAE with raw input and denoising disabled,8.94880859375,8.948593322753906,0.0002152709960938637,2.405582752593598e-05,FFHQ test,250,Reproduced; matched IDs and saved skip_denoise=True configuration
+fwd_fid,194.68101271900045,194.63530932730416,0.04570339169629278,0.00023476039629124156,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+fwd_kid,0.16749277710914612,0.16741323471069336,7.954239845275879e-05,0.00047490046929561175,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+fwd_kid_std,0.0031957877799868584,0.0032114062923938036,1.561851240694523e-05,0.004887218264226999,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+rev_fid,194.28935955060336,194.28649176799507,0.002867782608291236,1.4760368838131415e-05,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+rev_kid,0.16776831448078156,0.1677338182926178,3.4496188163757324e-05,0.00020561801714774326,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+rev_kid_std,0.00582564203068614,0.005817660596221685,7.981434464454651e-06,0.0013700523345603855,250 FFHQ generated vs 188 CUFS references,188,"Reproduced; FID implementation emitted numeric warnings, see report"
+EPI FID against original 18-reference set,228.23866946624867,,, ,original held-out set,18,Not reproduced: original reference IDs and generated feature outputs unavailable
+EPI KID against original 18-reference set,0.16675221920013428,,,,original held-out set,18,Not reproduced: original reference IDs and generated feature outputs unavailable
+Standard CycleGAN FID baseline,171.1469551008537,,,,reported 18-reference comparison,18,Not reproduced: baseline checkpoint and output set unavailable
+Standard CycleGAN KID baseline,0.09830133616924286,,,,reported 18-reference comparison,18,Not reproduced: baseline checkpoint and output set unavailable
+ControlNet Stable Diffusion FID baseline,168.8371947767975,,,,reported 18-reference comparison,18,Not reproduced: baseline checkpoint and output set unavailable
+ControlNet Stable Diffusion KID baseline,0.12007565796375275,,,,reported 18-reference comparison,18,Not reproduced: baseline checkpoint and output set unavailable
+Generator-only FPS historical,35.178800669353286,,unknown,,hardware not recorded,20 runs reported,"Not matched: current CPU benchmark uses different unknown historical hardware"
+Full PEP pipeline FPS historical,8.421793905466743,,unknown,,hardware not recorded,20 runs reported,"Not matched: current CPU benchmark uses different unknown historical hardware"
+Generator-only FPS current CPU,unknown,2.79,,,macOS arm64 CPU; evaluation.py timing,20 timed iterations; 5 warmups,Reproduced on macOS arm64 CPU; distinct timing invocation from repeated benchmark
+Full PEP pipeline FPS current CPU,unknown,2.73,,,macOS arm64 CPU; evaluation.py timing,20 timed iterations; 5 warmups,Reproduced on macOS arm64 CPU; distinct timing invocation from repeated benchmark
